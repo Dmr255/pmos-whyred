@@ -33,7 +33,7 @@ jobs:
           export XDG_CONFIG_HOME=/work/.config
           mkdir -p /work/.config /work/pmos-work
           printf "8\n" > /work/pmos-work/version
-          printf '[pmbootstrap]\nwork = /work/pmos-work\ndevice = xiaomi-whyred\nui = xfce4\nuser = user\n' > /work/.config/pmbootstrap_v3.cfg
+          printf '[pmbootstrap]\nwork = /work/pmos-work\naports = /work/pmaports\ndevice = xiaomi-whyred\nui = xfce4\nuser = user\n' > /work/.config/pmbootstrap_v3.cfg
           pmbootstrap --as-root pull
           pmbootstrap --as-root status
           pmbootstrap --as-root install --android-recovery-zip --password 147147 --no-firewall
