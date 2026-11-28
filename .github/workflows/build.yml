@@ -36,7 +36,7 @@ jobs:
           printf '[pmbootstrap]\nwork = /work/pmos-work\naports = /work/pmaports\ndevice = xiaomi-whyred\nui = xfce4\nuser = user\n' > /work/.config/pmbootstrap_v3.cfg
           git clone --depth=1 https://gitlab.postmarketos.org/postmarketOS/pmaports.git /work/pmaports
           pmbootstrap --as-root status
-          pmbootstrap --as-root install --android-recovery-zip --password 147147 --no-firewall
+          pmbootstrap --as-root install --android-recovery-zip --password 147147 --no-firewall || { pmbootstrap --as-root log; exit 1; }
           cp /work/pmos-work/chroot_buildroot_aarch64/var/lib/postmarketos-android-recovery-installer/pmos-*.zip /work/pmos-whyred.zip
           ls -lh /work/pmos-whyred.zip
           EOS
