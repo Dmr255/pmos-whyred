@@ -23,7 +23,7 @@ jobs:
           UI: ${{ github.event.inputs.ui }}
           CHANNEL: ${{ github.event.inputs.channel }}
         run: |
-          docker run --privileged --rm \
+          docker run --privileged --rm -i \
             -e UI="$UI" -e CHANNEL="$CHANNEL" \
             -v "$PWD:/work" -w /work alpine:latest sh -s <<'EOS'
           set -ex
