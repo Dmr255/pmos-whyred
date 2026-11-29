@@ -116,11 +116,12 @@ OUTFD="$2"
 ZIP="$3"
 ui_print() { echo "ui_print $1" > /proc/self/fd/"$OUTFD"; }
 set -e
+exec >/tmp/debian-install.log 2>&1
 ui_print "Installing Debian whyred..."
 mkdir -p /tmp/debinstall
 unzip -o "$ZIP" boot.img rootfs.tar.gz -d /tmp/debinstall
 ui_print "Flashing boot.img..."
-dd if=/tmp/debinstall/boot.img of=/dev/block/bootdevice/by-name/boot bs=1M
+dd if=/tmp/debinstall/boot.img of=/dev/block/bootdevice/by-name/boot bs=1048576
 ui_print "Formatting userdata..."
 mkfs.ext4 -F -L debian_root /dev/block/bootdevice/by-name/userdata
 mkdir -p /tmp/debianroot
