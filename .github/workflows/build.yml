@@ -10,6 +10,10 @@ on:
         description: 'Channel'
         required: true
         default: 'edge'
+      dtb_variant:
+        description: 'Panel DTB variant'
+        required: true
+        default: 'tianma'
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -22,9 +26,10 @@ jobs:
         env:
           UI: ${{ github.event.inputs.ui }}
           CHANNEL: ${{ github.event.inputs.channel }}
+          DTB: ${{ github.event.inputs.dtb_variant }}
         run: |
           docker run --privileged --rm -i \
-            -e UI="$UI" -e CHANNEL="$CHANNEL" \
+            -e UI="$UI" -e CHANNEL="$CHANNEL" -e DTB="$DTB" \
             -v "$PWD:/work" -w /work alpine:latest sh -s <<'EOS'
           set -ex
           apk add --no-cache bash git python3 py3-pip kpartx openssl util-linux
@@ -35,6 +40,7 @@ jobs:
           printf "8\n" > /work/pmos-work/version
           printf '[pmbootstrap]\nwork = /work/pmos-work\naports = /work/pmaports\ndevice = xiaomi-whyred\nui = xfce4\nuser = user\n' > /work/.config/pmbootstrap_v3.cfg
           git clone https://gitlab.postmarketos.org/postmarketOS/pmaports.git /work/pmaports
+          sed -i "s|qcom/sdm636-xiaomi-whyred\"|qcom/sdm636-xiaomi-whyred-${DTB}\"|" /work/pmaports/device/testing/device-xiaomi-whyred/deviceinfo
           pmbootstrap --as-root status
           pmbootstrap --as-root install --android-recovery-zip --password 147147 --no-firewall || { tail -n 300 /work/pmos-work/log.txt; exit 1; }
           cp /work/pmos-work/chroot_buildroot_aarch64/var/lib/postmarketos-android-recovery-installer/pmos-*.zip /work/pmos-whyred.zip
@@ -45,6 +51,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UI: ${{ github.event.inputs.ui }}
           CHANNEL: ${{ github.event.inputs.channel }}
+          DTB: ${{ github.event.inputs.dtb_variant }}
         run: |
           TAG="pmos-whyred-$(date -u +%Y%m%d%H%M)"
           gh release create "$TAG" pmos-whyred.zip \
