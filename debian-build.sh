@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+set -euxo pipefail
+
+cd "$GITHUB_WORKSPACE"
+
+sudo apt-get update -qq
+sudo apt-get install -y -qq debootstrap qemu-user-static binfmt-support e2fsprogs zip unzip python3
+docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
+
+gh release download pmos-whyred-202611290906 --repo Dmr255/pmos-whyred --pattern '*.zip' --dir /tmp
+mkdir -p /tmp/pmos /tmp/pmosroot
+unzip -q /tmp/pmos-whyred.zip -d /tmp/pmos -x 'rootfs.tar.gz'
+unzip -p /tmp/pmos-whyred.zip rootfs.tar.gz | sudo tar -xz -C /tmp/pmosroot
+
+sudo debootstrap --foreign --arch=arm64 bookworm /tmp/debian http://deb.debian.org/debian
+sudo cp /usr/bin/qemu-aarch64-static /tmp/debian/usr/bin/
+printf '#!/bin/sh\nexit 101\n' | sudo tee /tmp/debian/usr/sbin/policy-rc.d >/dev/null
+sudo chmod 755 /tmp/debian/usr/sbin/policy-rc.d
+sudo chroot /tmp/debian /debootstrap/debootstrap --second-stage
+
+sudo tee /tmp/debian/etc/apt/sources.list >/dev/null <<'EOF'
+deb http://deb.debian.org/debian bookworm main
+deb http://deb.debian.org/debian bookworm-updates main
+deb http://security.debian.org/debian-security bookworm-security main
+EOF
+
+sudo chroot /tmp/debian env DEBIAN_FRONTEND=noninteractive apt-get update
+sudo chroot /tmp/debian env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+  xfce4 dbus-x11 fontconfig fonts-dejavu-core fonts-liberation xfonts-base xfonts-75dpi \
+  sudo openssh-server busybox-static kmod udev locales nano
+
+sudo chroot /tmp/debian bash -c 'useradd -u 10000 -m -s /bin/bash user; echo "user:147147" | chpasswd; usermod -aG sudo,audio,video,input user; echo "user ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/user; chmod 440 /etc/sudoers.d/user'
+sudo chroot /tmp/debian bash -c 'echo debian-whyred > /etc/hostname; echo "en_US.UTF-8 UTF-8" > /etc/locale.gen; locale-gen; update-locale LANG=en_US.UTF-8'
+
+sudo mkdir -p /tmp/debian/lib/modules /tmp/debian/lib/firmware /tmp/debian/etc/firmware
+sudo cp -a /tmp/pmosroot/lib/modules/. /tmp/debian/lib/modules/ 2>/dev/null || true
+sudo cp -a /tmp/pmosroot/usr/lib/firmware/. /tmp/debian/lib/firmware/ 2>/dev/null || true
+sudo cp -a /tmp/pmosroot/lib/firmware/. /tmp/debian/lib/firmware/ 2>/dev/null || true
+sudo cp -a /tmp/pmosroot/firmware/. /tmp/debian/etc/firmware/ 2>/dev/null || true
+
+cat > /tmp/mkboot.py <<'PY'
+import struct, gzip, os
+
+img = open('/tmp/pmosroot/boot/boot.img', 'rb').read()
+ks, ka, rs, ra, ss, sa, ta, ps = struct.unpack('<8I', img[8:40])
+ro = ps + ((ks + ps - 1) // ps) * ps
+kernel = img[ps:ps + ks]
+dtb = img[ro + rs:]
+
+def pad4(b):
+    return b + b'\0' * ((-len(b)) % 4)
+
+def entry(name, body, mode, is_link=False):
+    fields = [
+        '070701',
+        '00000001',
+        format(mode, '08x'),
+        '00000000',
+        '00000000',
+        '00000001',
+        '00000000',
+        format(len(body), '08x'),
+        '00000000',
+        '00000000',
+        '00000000',
+        '00000000',
+        format(len(name) + 1, '08x'),
+        '00000000',
+    ]
+    return ''.join(fields).encode('ascii') + name.encode() + b'\0' + pad4(body)
+
+init = b'''#!/bin/sh
+/bin/mount -t proc proc /proc
+/bin/mount -t sysfs sysfs /sys
+/bin/mount -t devtmpfs devtmpfs /dev
+/bin/mkdir -p /newroot
+for r in /dev/disk/by-partlabel/userdata /dev/block/by-name/userdata /dev/block/bootdevice/by-name/userdata; do
+  if [ -e "$r" ]; then /bin/mount -t ext4 -o rw "$r" /newroot && break; fi
+done
+/bin/exec /bin/switch_root /newroot /sbin/init
+'''
+
+busybox = open('/tmp/debian/bin/busybox', 'rb').read()
+out = bytearray()
+out += entry('init', init, 0o100755)
+for d in [b'', b'bin', b'dev', b'proc', b'sys', b'newroot', b'lib']:
+    out += entry(d.decode() + '/' if d else '', b'', 0o100755)
+out += entry('bin/busybox', busybox, 0o100755)
+for link in ['sh', 'mount', 'mkdir', 'switch_root']:
+    out += entry('bin/' + link, b'busybox', 0o120777, True)
+out += b'\0' * 136
+new_rd = gzip.compress(bytes(out), mtime=0)
+
+hdr = bytearray(img[:ps])
+struct.pack_into('<I', hdr, 16, len(new_rd))
+newimg = bytes(hdr) + kernel + b'\0' * (ro - (ps + ks)) + new_rd
+newimg += b'\0' * ((-len(newimg)) % ps) + dtb
+os.makedirs('/tmp/debian/boot', exist_ok=True)
+open('/tmp/debian/boot/boot.img', 'wb').write(newimg)
+print('boot.img', len(newimg))
+PY
+
+python3 /tmp/mkboot.py
+
+sudo tar -czf /tmp/pmos/rootfs.tar.gz -C /tmp/debian .
+cd /tmp/pmos
+zip -q -r /tmp/debian-whyred.zip .
+
+TAG="debian-whyred-$(date -u +%Y%m%d%H%M)"
+gh release create "$TAG" /tmp/debian-whyred.zip \
+  --title "Debian XFCE whyred" \
+  --notes "Debian bookworm arm64 + XFCE4, pmOS kernel 7.2.15-sdm660. Flash from OrangeFox. User: user / 147147."
