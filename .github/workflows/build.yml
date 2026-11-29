@@ -41,10 +41,29 @@ jobs:
           printf '[pmbootstrap]\nwork = /work/pmos-work\naports = /work/pmaports\ndevice = xiaomi-whyred\nui = xfce4\nuser = user\n' > /work/.config/pmbootstrap_v3.cfg
           git clone https://gitlab.postmarketos.org/postmarketOS/pmaports.git /work/pmaports
           sed -i "s|qcom/sdm636-xiaomi-whyred\"|qcom/sdm636-xiaomi-whyred-${DTB}\"|" /work/pmaports/device/testing/device-xiaomi-whyred/deviceinfo
+          cat > /work/pmaports/device/testing/device-xiaomi-whyred/fc-cache.service <<'SVC'
+          [Unit]
+          Description=Rebuild font cache
+          After=local-fs.target
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/bin/fc-cache -f
+          [Install]
+          WantedBy=multi-user.target
+          SVC
+          cat > /work/pmaports/device/testing/device-xiaomi-whyred/xfwm4.xml <<'XML'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <channel name="xfwm4" version="1.0">
+            <property name="general" type="empty">
+              <property name="use_compositing" type="bool" value="false"/>
+            </property>
+          </channel>
+          XML
+          python3 -c 'p="/work/pmaports/device/testing/device-xiaomi-whyred/APKBUILD"; s=open(p).read(); s=s.replace("\tmodules-initfs\n", "\tmodules-initfs\n\tfc-cache.service\n", 1); s=s.replace("package() {\n\tdevicepkg_package $startdir $pkgname\n}", "package() {\n\tdevicepkg_package $startdir $pkgname\n\tmkdir -p \"$pkgdir/etc/systemd/system/multi-user.target.wants\" \"$pkgdir/etc/xdg/xfce4/xfconf/xfce-perchannel-xml\"\n\tinstall -m644 \"$startdir/fc-cache.service\" \"$pkgdir/etc/systemd/system/fc-cache.service\"\n\tln -s ../fc-cache.service \"$pkgdir/etc/systemd/system/multi-user.target.wants/fc-cache.service\"\n\tinstall -m644 \"$startdir/xfwm4.xml\" \"$pkgdir/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml\"\n}"); open(p,"w").write(s)'
           pmbootstrap --as-root status
           pmbootstrap --as-root checksum device-xiaomi-whyred
           pmbootstrap --as-root build device-xiaomi-whyred --force
-          pmbootstrap --as-root install --android-recovery-zip --password 147147 --no-firewall || { tail -n 300 /work/pmos-work/log.txt; exit 1; }
+          pmbootstrap --as-root install --android-recovery-zip --password 147147 --no-firewall --add "font-noto ttf-dejavu" || { tail -n 300 /work/pmos-work/log.txt; exit 1; }
           cp /work/pmos-work/chroot_buildroot_aarch64/var/lib/postmarketos-android-recovery-installer/pmos-*.zip /work/pmos-whyred.zip
           ls -lh /work/pmos-whyred.zip
           EOS
