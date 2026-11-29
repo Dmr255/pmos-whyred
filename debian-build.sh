@@ -107,6 +107,6 @@ cd /tmp/pmos
 zip -q -r /tmp/debian-whyred.zip .
 
 TAG="debian-whyred-$(date -u +%Y%m%d%H%M)"
-gh release create "$TAG" /tmp/debian-whyred.zip \
+gh release create "$TAG" /tmp/debian-whyred.zip --repo Dmr255/pmos-whyred \
   --title "Debian XFCE whyred" \
   --notes "Debian bookworm arm64 + XFCE4, pmOS kernel 7.2.15-sdm660. Flash from OrangeFox. User: user / 147147."
