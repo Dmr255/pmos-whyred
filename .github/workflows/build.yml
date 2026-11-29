@@ -42,7 +42,8 @@ jobs:
           git clone https://gitlab.postmarketos.org/postmarketOS/pmaports.git /work/pmaports
           sed -i "s|qcom/sdm636-xiaomi-whyred\"|qcom/sdm636-xiaomi-whyred-${DTB}\"|" /work/pmaports/device/testing/device-xiaomi-whyred/deviceinfo
           pmbootstrap --as-root status
-          pmbootstrap --as-root build device-xiaomi-whyred
+          pmbootstrap --as-root checksum device-xiaomi-whyred
+          pmbootstrap --as-root build device-xiaomi-whyred --force
           pmbootstrap --as-root install --android-recovery-zip --password 147147 --no-firewall || { tail -n 300 /work/pmos-work/log.txt; exit 1; }
           cp /work/pmos-work/chroot_buildroot_aarch64/var/lib/postmarketos-android-recovery-installer/pmos-*.zip /work/pmos-whyred.zip
           ls -lh /work/pmos-whyred.zip
