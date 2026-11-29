@@ -102,6 +102,9 @@ PY
 
 sudo python3 /tmp/mkboot.py
 
+sudo rm -rf /tmp/debian/home
+sudo mkdir -p /tmp/debian/etc/apk
+sudo touch /tmp/debian/etc/apk/repositories
 sudo tar -czf /tmp/pmos/rootfs.tar.gz -C /tmp/debian .
 cd /tmp/pmos
 zip -q -r /tmp/debian-whyred.zip .
