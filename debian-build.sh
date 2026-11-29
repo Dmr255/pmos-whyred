@@ -74,9 +74,15 @@ init = b'''#!/bin/sh
 /bin/mount -t sysfs sysfs /sys
 /bin/mount -t devtmpfs devtmpfs /dev
 /bin/mkdir -p /newroot
+OK=0
 for r in /dev/block/bootdevice/by-name/userdata /dev/block/by-name/userdata /dev/block/mmcblk0p61; do
-  if [ -e "$r" ]; then /bin/mount -t ext4 -o rw "$r" /newroot && break; fi
+  if [ -e "$r" ]; then /bin/mount -t ext4 -o rw "$r" /newroot && OK=1 && break; fi
 done
+/bin/mkdir -p /newroot/tmp
+exec >/newroot/tmp/boot-debug.log 2>&1
+set -x
+echo "root_mount=$OK"
+/bin/dmesg > /newroot/tmp/dmesg.log 2>/dev/null || true
 /bin/exec /bin/switch_root /newroot /sbin/init
 '''
 
@@ -86,7 +92,7 @@ out += entry('init', init, 0o100755)
 for d in [b'', b'bin', b'dev', b'proc', b'sys', b'newroot', b'lib']:
     out += entry(d.decode() + '/' if d else '', b'', 0o100755)
 out += entry('bin/busybox', busybox, 0o100755)
-for link in ['sh', 'mount', 'mkdir', 'switch_root']:
+for link in ['sh', 'mount', 'mkdir', 'switch_root', 'dmesg']:
     out += entry('bin/' + link, b'busybox', 0o120777, True)
 out += b'\0' * 136
 new_rd = gzip.compress(bytes(out), mtime=0)
@@ -100,7 +106,7 @@ open('/tmp/debian/boot/boot.img', 'wb').write(newimg)
 print('boot.img', len(newimg))
 PY
 
-python3 /tmp/mkboot.py
+sudo python3 /tmp/mkboot.py
 
 sudo tar -czf /tmp/pmos/rootfs.tar.gz -C /tmp/debian .
 sudo mkdir -p /tmp/debzip/META-INF/com/google/android
