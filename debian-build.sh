@@ -100,7 +100,7 @@ open('/tmp/debian/boot/boot.img', 'wb').write(newimg)
 print('boot.img', len(newimg))
 PY
 
-python3 /tmp/mkboot.py
+sudo python3 /tmp/mkboot.py
 
 sudo tar -czf /tmp/pmos/rootfs.tar.gz -C /tmp/debian .
 cd /tmp/pmos
