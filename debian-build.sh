@@ -119,21 +119,22 @@ set -e
 exec >/tmp/debian-install.log 2>&1
 ui_print "Installing Debian whyred..."
 mkdir -p /tmp/debinstall
-unzip -o "$ZIP" boot.img rootfs.tar.gz -d /tmp/debinstall
+unzip -o "$ZIP" -d /tmp/debinstall
 ui_print "Flashing boot.img..."
 dd if=/tmp/debinstall/boot.img of=/dev/block/bootdevice/by-name/boot bs=1048576
 ui_print "Formatting userdata..."
-mkfs.ext4 -F -L debian_root /dev/block/bootdevice/by-name/userdata
+LD_LIBRARY_PATH=/tmp/debinstall/chroot/lib /tmp/debinstall/chroot/bin/mkfs.ext4 -F -L debian_root /dev/block/bootdevice/by-name/userdata
 mkdir -p /tmp/debianroot
 mount -t ext4 -rw /dev/block/bootdevice/by-name/userdata /tmp/debianroot
 ui_print "Extracting rootfs..."
-tar -xzf /tmp/debinstall/rootfs.tar.gz -C /tmp/debianroot
+LD_LIBRARY_PATH=/tmp/debinstall/chroot/lib /tmp/debinstall/chroot/bin/tar -xzf /tmp/debinstall/rootfs.tar.gz -C /tmp/debianroot
 sync
 ui_print "Done. Reboot."
 EOF
 sudo chmod 755 /tmp/debzip/META-INF/com/google/android/update-binary
 sudo cp /tmp/debian/boot/boot.img /tmp/debzip/boot.img
 sudo cp /tmp/pmos/rootfs.tar.gz /tmp/debzip/rootfs.tar.gz
+sudo cp -a /tmp/pmos/chroot /tmp/debzip/chroot
 cd /tmp/debzip
 zip -q -r /tmp/debian-whyred.zip .
 
