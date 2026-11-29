@@ -74,7 +74,7 @@ init = b'''#!/bin/sh
 /bin/mount -t sysfs sysfs /sys
 /bin/mount -t devtmpfs devtmpfs /dev
 /bin/mkdir -p /newroot
-for r in /dev/disk/by-partlabel/userdata /dev/block/by-name/userdata /dev/block/bootdevice/by-name/userdata; do
+for r in /dev/block/bootdevice/by-name/userdata /dev/block/by-name/userdata /dev/block/mmcblk0p61; do
   if [ -e "$r" ]; then /bin/mount -t ext4 -o rw "$r" /newroot && break; fi
 done
 /bin/exec /bin/switch_root /newroot /sbin/init
@@ -100,16 +100,37 @@ open('/tmp/debian/boot/boot.img', 'wb').write(newimg)
 print('boot.img', len(newimg))
 PY
 
-sudo python3 /tmp/mkboot.py
+python3 /tmp/mkboot.py
 
-sudo rm -rf /tmp/debian/home
-sudo mkdir -p /tmp/debian/etc/apk
-sudo touch /tmp/debian/etc/apk/repositories
 sudo tar -czf /tmp/pmos/rootfs.tar.gz -C /tmp/debian .
-cd /tmp/pmos
+sudo mkdir -p /tmp/debzip/META-INF/com/google/android
+sudo tee /tmp/debzip/META-INF/com/google/android/update-binary >/dev/null <<'EOF'
+#!/sbin/sh
+OUTFD="$2"
+ZIP="$3"
+ui_print() { echo "ui_print $1" > /proc/self/fd/"$OUTFD"; }
+set -e
+ui_print "Installing Debian whyred..."
+mkdir -p /tmp/debinstall
+unzip -o "$ZIP" boot.img rootfs.tar.gz -d /tmp/debinstall
+ui_print "Flashing boot.img..."
+dd if=/tmp/debinstall/boot.img of=/dev/block/bootdevice/by-name/boot bs=1M
+ui_print "Formatting userdata..."
+mkfs.ext4 -F -L debian_root /dev/block/bootdevice/by-name/userdata
+mkdir -p /tmp/debianroot
+mount -t ext4 -rw /dev/block/bootdevice/by-name/userdata /tmp/debianroot
+ui_print "Extracting rootfs..."
+tar -xzf /tmp/debinstall/rootfs.tar.gz -C /tmp/debianroot
+sync
+ui_print "Done. Reboot."
+EOF
+sudo chmod 755 /tmp/debzip/META-INF/com/google/android/update-binary
+sudo cp /tmp/debian/boot/boot.img /tmp/debzip/boot.img
+sudo cp /tmp/pmos/rootfs.tar.gz /tmp/debzip/rootfs.tar.gz
+cd /tmp/debzip
 zip -q -r /tmp/debian-whyred.zip .
 
 TAG="debian-whyred-$(date -u +%Y%m%d%H%M)"
-gh release create "$TAG" /tmp/debian-whyred.zip --repo Dmr255/pmos-whyred \
+gh release create "$TAG" /tmp/debian-whyred.zip \
   --title "Debian XFCE whyred" \
   --notes "Debian bookworm arm64 + XFCE4, pmOS kernel 7.2.15-sdm660. Flash from OrangeFox. User: user / 147147."
