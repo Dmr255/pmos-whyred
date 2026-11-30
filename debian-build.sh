@@ -117,7 +117,7 @@ ZIP="$3"
 ui_print() { echo "ui_print $1" > /proc/self/fd/"$OUTFD"; }
 set -e
 exec >/tmp/debian-install.log 2>&1
-ui_print "Installing Debian whyred..."
+ui_print "Installing Debian whyred BUILD __BUILD__"
 mkdir -p /tmp/debinstall
 unzip -o "$ZIP" -d /tmp/debinstall
 ui_print "Flashing boot.img..."
@@ -131,14 +131,18 @@ LD_LIBRARY_PATH=/tmp/debinstall/chroot/lib /tmp/debinstall/chroot/bin/tar -xzf /
 sync
 ui_print "Done. Reboot."
 EOF
+sudo sed -i "s/__BUILD__/${BUILD_NO}/" /tmp/debzip/META-INF/com/google/android/update-binary
 sudo chmod 755 /tmp/debzip/META-INF/com/google/android/update-binary
 sudo cp /tmp/debian/boot/boot.img /tmp/debzip/boot.img
 sudo cp /tmp/pmos/rootfs.tar.gz /tmp/debzip/rootfs.tar.gz
 sudo cp -a /tmp/pmos/chroot /tmp/debzip/chroot
+sudo sh -c 'echo "Debian whyred BUILD ${BUILD_NO}" > /tmp/debzip/BUILD.txt'
 cd /tmp/debzip
-zip -q -r /tmp/debian-whyred.zip .
+unzip -l /tmp/debian-whyred.zip 2>/dev/null || true
+zip -q -r "/tmp/debian-whyred-v${BUILD_NO}.zip" .
+unzip -l "/tmp/debian-whyred-v${BUILD_NO}.zip" | grep -E 'BUILD.txt|chroot/bin/mkfs.ext4'
 
-TAG="debian-whyred-$(date -u +%Y%m%d%H%M)"
-gh release create "$TAG" /tmp/debian-whyred.zip --repo Dmr255/pmos-whyred \
+TAG="debian-whyred-v${BUILD_NO}"
+gh release create "$TAG" "/tmp/debian-whyred-v${BUILD_NO}.zip" --repo Dmr255/pmos-whyred \
   --title "Debian XFCE whyred" \
   --notes "Debian bookworm arm64 + XFCE4, pmOS kernel 7.2.15-sdm660. Flash from OrangeFox. User: user / 147147."
