@@ -120,6 +120,9 @@ exec >/tmp/debian-install.log 2>&1
 ui_print "Installing Debian whyred BUILD __BUILD__"
 mkdir -p /tmp/debinstall
 unzip -o "$ZIP" -d /tmp/debinstall
+mkdir -p /lib
+cp /tmp/debinstall/chroot/lib/ld-musl-aarch64.so.1 /lib/ld-musl-aarch64.so.1
+chmod 755 /lib/ld-musl-aarch64.so.1
 ui_print "Flashing boot.img..."
 dd if=/tmp/debinstall/boot.img of=/dev/block/bootdevice/by-name/boot bs=1048576
 ui_print "Formatting userdata..."
