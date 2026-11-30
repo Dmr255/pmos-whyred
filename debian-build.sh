@@ -75,7 +75,7 @@ init = b'''#!/bin/sh
 /bin/mount -t devtmpfs devtmpfs /dev
 /bin/mkdir -p /newroot
 OK=0
-for r in /dev/block/bootdevice/by-name/userdata /dev/block/by-name/userdata /dev/block/mmcblk0p61; do
+for r in /dev/block/bootdevice/by-name/system /dev/block/by-name/userdata /dev/block/mmcblk0p61; do
   if [ -e "$r" ]; then /bin/mount -t ext4 -o rw "$r" /newroot && OK=1 && break; fi
 done
 /bin/mkdir -p /newroot/tmp
@@ -126,11 +126,9 @@ chmod 755 /lib/ld-musl-aarch64.so.1
 ui_print "Flashing boot.img..."
 dd if=/tmp/debinstall/boot.img of=/dev/block/bootdevice/by-name/boot bs=1048576
 ui_print "Formatting userdata..."
-umount /data 2>/dev/null || true
-umount /dev/block/bootdevice/by-name/userdata 2>/dev/null || true
-LD_LIBRARY_PATH=/tmp/debinstall/chroot/lib /tmp/debinstall/chroot/bin/mkfs.ext4 -F -L debian_root /dev/block/bootdevice/by-name/userdata
+LD_LIBRARY_PATH=/tmp/debinstall/chroot/lib /tmp/debinstall/chroot/bin/mkfs.ext4 -F -L debian_root /dev/block/bootdevice/by-name/system
 mkdir -p /tmp/debianroot
-mount -t ext4 -rw /dev/block/bootdevice/by-name/userdata /tmp/debianroot
+mount -t ext4 -rw /dev/block/bootdevice/by-name/system /tmp/debianroot
 ui_print "Extracting rootfs..."
 LD_LIBRARY_PATH=/tmp/debinstall/chroot/lib /tmp/debinstall/chroot/bin/tar -xzf /tmp/debinstall/rootfs.tar.gz -C /tmp/debianroot
 sync
