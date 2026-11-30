@@ -126,6 +126,8 @@ chmod 755 /lib/ld-musl-aarch64.so.1
 ui_print "Flashing boot.img..."
 dd if=/tmp/debinstall/boot.img of=/dev/block/bootdevice/by-name/boot bs=1048576
 ui_print "Formatting userdata..."
+umount /data 2>/dev/null || true
+umount /dev/block/bootdevice/by-name/userdata 2>/dev/null || true
 LD_LIBRARY_PATH=/tmp/debinstall/chroot/lib /tmp/debinstall/chroot/bin/mkfs.ext4 -F -L debian_root /dev/block/bootdevice/by-name/userdata
 mkdir -p /tmp/debianroot
 mount -t ext4 -rw /dev/block/bootdevice/by-name/userdata /tmp/debianroot
