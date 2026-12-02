@@ -42,7 +42,7 @@ jobs:
           ln -s /work/pmbootstrap/pmbootstrap.py /usr/local/bin/pmbootstrap
           export XDG_CONFIG_HOME=/work/.config
           mkdir -p /work/.config /work/pmos-work
-          printf "8\n" > /work/pmos-work/version
+          printf "9\n" > /work/pmos-work/version
           printf '[pmbootstrap]\nwork = /work/pmos-work\naports = /work/pmaports\ndevice = xiaomi-whyred\nui = %s\nuser = user\n' "$UI" > /work/.config/pmbootstrap_v3.cfg
           git clone https://gitlab.nura.eco/nura/pmaports.git /work/pmaports
           sed -i "s|qcom/sdm636-xiaomi-whyred\"|qcom/sdm636-xiaomi-whyred-${DTB}\"|" /work/pmaports/device/testing/device-xiaomi-whyred/deviceinfo
