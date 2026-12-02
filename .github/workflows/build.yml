@@ -47,6 +47,11 @@ jobs:
           git clone https://gitlab.nura.eco/nura/pmaports.git /work/pmaports
           sed -i "s|qcom/sdm636-xiaomi-whyred\"|qcom/sdm636-xiaomi-whyred-${DTB}\"|" /work/pmaports/device/testing/device-xiaomi-whyred/deviceinfo
           echo 'deviceinfo_zram_swap_pct="40"' >> /work/pmaports/device/testing/device-xiaomi-whyred/deviceinfo
+          KCFG=/work/pmaports/device/testing/linux-postmarketos-qcom-sdm660/config-postmarketos-qcom-sdm660.aarch64
+          sed -i \
+            -e 's/^CONFIG_ARM_QCOM_CPUFREQ_NVMEM=m$/CONFIG_ARM_QCOM_CPUFREQ_NVMEM=y/' \
+            -e 's/^CONFIG_ARM_QCOM_CPUFREQ_HW=m$/CONFIG_ARM_QCOM_CPUFREQ_HW=y/' \
+            "$KCFG"
           python3 - <<'PY'
           p="/work/pmaports/device/testing/device-xiaomi-whyred/APKBUILD"
           s=open(p).read()
