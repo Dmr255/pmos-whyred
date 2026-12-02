@@ -5,7 +5,7 @@ on:
       ui:
         description: 'UI package'
         required: true
-        default: 'xfce4'
+        default: 'sxmo-de-sway'
       channel:
         description: 'Channel'
         required: true
@@ -14,6 +14,10 @@ on:
         description: 'Panel DTB variant'
         required: true
         default: 'tianma'
+      marker:
+        description: 'Build marker (e.g. sxmo-1)'
+        required: true
+        default: 'sxmo-1'
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -27,9 +31,10 @@ jobs:
           UI: ${{ github.event.inputs.ui }}
           CHANNEL: ${{ github.event.inputs.channel }}
           DTB: ${{ github.event.inputs.dtb_variant }}
+          MARKER: ${{ github.event.inputs.marker }}
         run: |
           docker run --privileged --rm -i \
-            -e UI="$UI" -e CHANNEL="$CHANNEL" -e DTB="$DTB" \
+            -e UI="$UI" -e CHANNEL="$CHANNEL" -e DTB="$DTB" -e MARKER="$MARKER" \
             -v "$PWD:/work" -w /work alpine:latest sh -s <<'EOS'
           set -ex
           apk add --no-cache bash git python3 py3-pip kpartx openssl util-linux
@@ -38,32 +43,43 @@ jobs:
           export XDG_CONFIG_HOME=/work/.config
           mkdir -p /work/.config /work/pmos-work
           printf "8\n" > /work/pmos-work/version
-          printf '[pmbootstrap]\nwork = /work/pmos-work\naports = /work/pmaports\ndevice = xiaomi-whyred\nui = xfce4\nuser = user\n' > /work/.config/pmbootstrap_v3.cfg
+          printf '[pmbootstrap]\nwork = /work/pmos-work\naports = /work/pmaports\ndevice = xiaomi-whyred\nui = %s\nuser = user\n' "$UI" > /work/.config/pmbootstrap_v3.cfg
           git clone https://gitlab.postmarketos.org/postmarketOS/pmaports.git /work/pmaports
           sed -i "s|qcom/sdm636-xiaomi-whyred\"|qcom/sdm636-xiaomi-whyred-${DTB}\"|" /work/pmaports/device/testing/device-xiaomi-whyred/deviceinfo
-          cat > /work/pmaports/device/testing/device-xiaomi-whyred/fc-cache.service <<'SVC'
-          [Unit]
-          Description=Rebuild font cache
-          After=local-fs.target
-          [Service]
-          Type=oneshot
-          ExecStart=/usr/bin/fc-cache -f
-          [Install]
-          WantedBy=multi-user.target
+          python3 - <<'PY'
+          p="/work/pmaports/device/testing/device-xiaomi-whyred/APKBUILD"
+          s=open(p).read()
+          old="package() {\n\tdevicepkg_package $startdir $pkgname\n}"
+          new='''package() {
+          	devicepkg_package $startdir $pkgname
+          	mkdir -p "$pkgdir"/etc/init.d "$pkgdir"/etc/runlevels/default "$pkgdir"/etc/profile.d
+          	cat > "$pkgdir"/etc/init.d/zram-swap <<'SVC'
+          #!/sbin/openrc-run
+          depend() { need localmount swap; after modules; }
+          start() {
+          	modprobe zram num_devices=1 || return 0
+          	echo 1536M > /sys/block/zram0/disksize
+          	mkswap /dev/zram0
+          	swapon -p 100 /dev/zram0
+          }
+          stop() {
+          	swapoff /dev/zram0 2>/dev/null || true
+          }
           SVC
-          cat > /work/pmaports/device/testing/device-xiaomi-whyred/xfwm4.xml <<'XML'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <channel name="xfwm4" version="1.0">
-            <property name="general" type="empty">
-              <property name="use_compositing" type="bool" value="false"/>
-            </property>
-          </channel>
-          XML
-          python3 -c 'p="/work/pmaports/device/testing/device-xiaomi-whyred/APKBUILD"; s=open(p).read(); s=s.replace("\tmodules-initfs\n", "\tmodules-initfs\n\tfc-cache.service\n", 1); s=s.replace("package() {\n\tdevicepkg_package $startdir $pkgname\n}", "package() {\n\tdevicepkg_package $startdir $pkgname\n\tmkdir -p \"$pkgdir/etc/systemd/system/multi-user.target.wants\" \"$pkgdir/etc/xdg/xfce4/xfconf/xfce-perchannel-xml\"\n\tinstall -m644 \"$startdir/fc-cache.service\" \"$pkgdir/etc/systemd/system/fc-cache.service\"\n\tln -s ../fc-cache.service \"$pkgdir/etc/systemd/system/multi-user.target.wants/fc-cache.service\"\n\tinstall -m644 \"$startdir/xfwm4.xml\" \"$pkgdir/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml\"\n}"); open(p,"w").write(s)'
+          	chmod 755 "$pkgdir"/etc/init.d/zram-swap
+          	ln -s /etc/init.d/zram-swap "$pkgdir"/etc/runlevels/default/zram-swap
+          	printf 'export XKB_DEFAULT_LAYOUT=us\nexport XKB_DEFAULT_MODEL=pc105\n' > "$pkgdir"/etc/profile.d/keyboard.sh
+          	echo 'XKB_DEFAULT_LAYOUT=us' > "$pkgdir"/etc/environment
+          }'''
+          assert old in s, "package() block not found"
+          s=s.replace(old,new)
+          open(p,"w").write(s)
+          PY
           pmbootstrap --as-root status
           pmbootstrap --as-root checksum device-xiaomi-whyred
           pmbootstrap --as-root build device-xiaomi-whyred --force
-          pmbootstrap --as-root install --android-recovery-zip --password 147147 --no-firewall --add font-noto --add ttf-dejavu --add xorg-fonts --add xfonts-base --add font-misc-misc --add font-liberation || { tail -n 300 /work/pmos-work/log.txt; exit 1; }
+          pmbootstrap --as-root install --android-recovery-zip --password 147147 --no-firewall \
+            --add xkeyboard-config --add font-noto --add ttf-dejavu --add htop || { tail -n 300 /work/pmos-work/log.txt; exit 1; }
           cp /work/pmos-work/chroot_buildroot_aarch64/var/lib/postmarketos-android-recovery-installer/pmos-*.zip /work/pmos-whyred.zip
           ls -lh /work/pmos-whyred.zip
           EOS
@@ -73,8 +89,9 @@ jobs:
           UI: ${{ github.event.inputs.ui }}
           CHANNEL: ${{ github.event.inputs.channel }}
           DTB: ${{ github.event.inputs.dtb_variant }}
+          MARKER: ${{ github.event.inputs.marker }}
         run: |
-          TAG="pmos-whyred-$(date -u +%Y%m%d%H%M)"
+          TAG="pmos-whyred-${MARKER}-$(date -u +%Y%m%d%H%M)"
           gh release create "$TAG" pmos-whyred.zip \
-            --title "Nura/pmOS whyred ($UI)" \
-            --notes "Device: xiaomi-whyred | UI: $UI | Channel: $CHANNEL. Flash from OrangeFox recovery."
+            --title "Nura/pmOS whyred ${MARKER} ($UI)" \
+            --notes "MARKER: ${MARKER} | Device: xiaomi-whyred | UI: $UI | Channel: $CHANNEL | DTB: $DTB. SXMO touch UI + zram 1.5G + early services trimmed. Flash from OrangeFox recovery."
