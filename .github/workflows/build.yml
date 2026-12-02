@@ -69,8 +69,7 @@ jobs:
           	chmod 755 "$pkgdir"/etc/init.d/zram-swap
           	ln -s /etc/init.d/zram-swap "$pkgdir"/etc/runlevels/default/zram-swap
           	printf 'export XKB_DEFAULT_LAYOUT=us\nexport XKB_DEFAULT_MODEL=pc105\n' > "$pkgdir"/etc/profile.d/keyboard.sh
-          	echo 'XKB_DEFAULT_LAYOUT=us' > "$pkgdir"/etc/environment
-          }'''
+                    }'''
           assert old in s, "package() block not found"
           s=s.replace(old,new)
           open(p,"w").write(s)
