@@ -71,7 +71,7 @@ jobs:
           PY
           pmbootstrap --as-root status
           pmbootstrap --as-root checksum device-xiaomi-whyred
-          pmbootstrap --as-root build device-xiaomi-whyred --force
+          pmbootstrap --as-root --details-to-stdout build device-xiaomi-whyred --force || { echo '=== BUILD ERROR LINES ==='; grep -n -iE 'error|conflict|unable|failed|assert|permission|denied|path|not found' /work/pmos-work/log.txt | tail -100; echo '=== LAST 120 ==='; tail -n 120 /work/pmos-work/log.txt; exit 1; }
           pmbootstrap --as-root --details-to-stdout install --android-recovery-zip --password 147147 --no-firewall \
             --add xkeyboard-config --add font-noto --add ttf-dejavu --add htop --add firefox || { echo '=== APK ERROR LINES ==='; grep -n -iE 'error|conflict|unable|failed|no space|break' /work/pmos-work/log.txt | tail -100; echo '=== LAST 120 ==='; tail -n 120 /work/pmos-work/log.txt; df -h; exit 1; }
           cp /work/pmos-work/chroot_buildroot_aarch64/var/lib/postmarketos-android-recovery-installer/pmos-*.zip /work/pmos-whyred.zip
