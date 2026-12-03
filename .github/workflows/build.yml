@@ -59,11 +59,11 @@ jobs:
           new='''package() {
           	devicepkg_package $startdir $pkgname
           	mkdir -p "$pkgdir"/etc/profile.d
-          	printf 'export XKB_DEFAULT_LAYOUT=us\\nexport XKB_DEFAULT_MODEL=pc105\\nexport SXMO_KEYBOARD=wvkbd-mobintl\\nexport MESA_LOADER_DRIVER_OVERRIDE=msm\\nexport GALLIUM_DRIVER=freedreno\\nunset LIBGL_ALWAYS_SOFTWARE\\n' > "$pkgdir"/etc/profile.d/keyboard.sh
-          	mkdir -p "$pkgdir"/usr/local/share/sxmo/default_hooks
-          	printf '%s\\n' '#!/bin/sh' 'setsid -f sxmo_keyboard.sh open >/dev/null 2>&1' 'exec /usr/share/sxmo/default_hooks/sxmo_hook_start.sh "$@"' > "$pkgdir"/usr/local/share/sxmo/default_hooks/sxmo_hook_start.sh
-          	printf '%s\\n' '#!/bin/sh' '/usr/share/sxmo/default_hooks/sxmo_hook_apps.sh "$@"' 'printf "%s\\n" "Terminal ^ 0 ^ foot"' > "$pkgdir"/usr/local/share/sxmo/default_hooks/sxmo_hook_apps.sh
-          	chmod +x "$pkgdir"/usr/local/share/sxmo/default_hooks/sxmo_hook_start.sh "$pkgdir"/usr/local/share/sxmo/default_hooks/sxmo_hook_apps.sh
+          	printf 'export XKB_DEFAULT_LAYOUT=us\\nexport XKB_DEFAULT_MODEL=pc105\\nexport SXMO_KEYBOARD=wvkbd-mobintl\\nexport MESA_LOADER_DRIVER_OVERRIDE=msm\\nexport GALLIUM_DRIVER=freedreno\\nunset LIBGL_ALWAYS_SOFTWARE\\nexport XDG_DATA_DIRS="/etc/xdg:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"\\n' > "$pkgdir"/etc/profile.d/keyboard.sh
+          	mkdir -p "$pkgdir"/etc/xdg/sxmo/default_hooks
+          	printf '%s\\n' '#!/bin/sh' 'setsid -f sxmo_keyboard.sh open >/dev/null 2>&1' 'exec /usr/share/sxmo/default_hooks/sxmo_hook_start.sh "$@"' > "$pkgdir"/etc/xdg/sxmo/default_hooks/sxmo_hook_start.sh
+          	printf '%s\\n' '#!/bin/sh' '/usr/share/sxmo/default_hooks/sxmo_hook_apps.sh "$@"' 'printf "%s\\n" "Terminal ^ 0 ^ foot"' > "$pkgdir"/etc/xdg/sxmo/default_hooks/sxmo_hook_apps.sh
+          	chmod +x "$pkgdir"/etc/xdg/sxmo/default_hooks/sxmo_hook_start.sh "$pkgdir"/etc/xdg/sxmo/default_hooks/sxmo_hook_apps.sh
           }'''
           assert old in s, "package() block not found"
           s=s.replace(old,new)
