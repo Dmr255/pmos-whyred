@@ -59,7 +59,11 @@ jobs:
           new='''package() {
           	devicepkg_package $startdir $pkgname
           	mkdir -p "$pkgdir"/etc/profile.d
-          	printf 'export XKB_DEFAULT_LAYOUT=us\nexport XKB_DEFAULT_MODEL=pc105\n' > "$pkgdir"/etc/profile.d/keyboard.sh
+          	printf 'export XKB_DEFAULT_LAYOUT=us\\nexport XKB_DEFAULT_MODEL=pc105\\nexport SXMO_KEYBOARD=wvkbd-mobintl\\nexport MESA_LOADER_DRIVER_OVERRIDE=msm\\nexport GALLIUM_DRIVER=freedreno\\nunset LIBGL_ALWAYS_SOFTWARE\\n' > "$pkgdir"/etc/profile.d/keyboard.sh
+          	mkdir -p "$pkgdir"/usr/local/share/sxmo/default_hooks
+          	printf '%s\\n' '#!/bin/sh' 'setsid -f sxmo_keyboard.sh open >/dev/null 2>&1' 'exec /usr/share/sxmo/default_hooks/sxmo_hook_start.sh "$@"' > "$pkgdir"/usr/local/share/sxmo/default_hooks/sxmo_hook_start.sh
+          	printf '%s\\n' '#!/bin/sh' '/usr/share/sxmo/default_hooks/sxmo_hook_apps.sh "$@"' 'printf "%s\\n" "Terminal ^ 0 ^ foot"' > "$pkgdir"/usr/local/share/sxmo/default_hooks/sxmo_hook_apps.sh
+          	chmod +x "$pkgdir"/usr/local/share/sxmo/default_hooks/sxmo_hook_start.sh "$pkgdir"/usr/local/share/sxmo/default_hooks/sxmo_hook_apps.sh
           }'''
           assert old in s, "package() block not found"
           s=s.replace(old,new)
@@ -69,7 +73,7 @@ jobs:
           pmbootstrap --as-root checksum device-xiaomi-whyred
           pmbootstrap --as-root build device-xiaomi-whyred --force
           pmbootstrap --as-root --details-to-stdout install --android-recovery-zip --password 147147 --no-firewall \
-            --add xkeyboard-config --add font-noto --add ttf-dejavu --add htop || { echo '=== APK ERROR LINES ==='; grep -n -iE 'error|conflict|unable|failed|no space|break' /work/pmos-work/log.txt | tail -100; echo '=== LAST 120 ==='; tail -n 120 /work/pmos-work/log.txt; df -h; exit 1; }
+            --add xkeyboard-config --add font-noto --add ttf-dejavu --add htop --add firefox || { echo '=== APK ERROR LINES ==='; grep -n -iE 'error|conflict|unable|failed|no space|break' /work/pmos-work/log.txt | tail -100; echo '=== LAST 120 ==='; tail -n 120 /work/pmos-work/log.txt; df -h; exit 1; }
           cp /work/pmos-work/chroot_buildroot_aarch64/var/lib/postmarketos-android-recovery-installer/pmos-*.zip /work/pmos-whyred.zip
           ls -lh /work/pmos-whyred.zip
           EOS
