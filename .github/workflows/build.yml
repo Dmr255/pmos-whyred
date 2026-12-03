@@ -46,11 +46,33 @@ jobs:
           printf '[pmbootstrap]\nwork = /work/pmos-work\naports = /work/pmaports\ndevice = xiaomi-whyred\nui = %s\nuser = user\n' "$UI" > /work/.config/pmbootstrap_v3.cfg
           git clone https://gitlab.nura.eco/nura/pmaports.git /work/pmaports
           sed -i "s|qcom/sdm636-xiaomi-whyred\"|qcom/sdm636-xiaomi-whyred-${DTB}\"|" /work/pmaports/device/testing/device-xiaomi-whyred/deviceinfo
-          echo 'deviceinfo_zram_swap_pct="40"' >> /work/pmaports/device/testing/device-xiaomi-whyred/deviceinfo
+           echo 'deviceinfo_zram_swap_pct="60"' >> /work/pmaports/device/testing/device-xiaomi-whyred/deviceinfo
           KCFG=/work/pmaports/device/testing/linux-postmarketos-qcom-sdm660/config-postmarketos-qcom-sdm660.aarch64
           sed -i \
             -e 's/^CONFIG_ARM_QCOM_CPUFREQ_NVMEM=m$/CONFIG_ARM_QCOM_CPUFREQ_NVMEM=y/' \
             -e 's/^CONFIG_ARM_QCOM_CPUFREQ_HW=m$/CONFIG_ARM_QCOM_CPUFREQ_HW=y/' \
+            -e 's/^# CONFIG_USB_OTG is not set/CONFIG_USB_OTG=y/' \
+            -e 's/^CONFIG_USB_OTG=m$/CONFIG_USB_OTG=y/' \
+            -e 's/^# CONFIG_USB_GADGET is not set/CONFIG_USB_GADGET=y/' \
+            -e 's/^CONFIG_USB_GADGET=m$/CONFIG_USB_GADGET=y/' \
+            -e 's/^# CONFIG_USB_CONFIGFS is not set/CONFIG_USB_CONFIGFS=y/' \
+            -e 's/^CONFIG_USB_CONFIGFS=m$/CONFIG_USB_CONFIGFS=y/' \
+            -e 's/^# CONFIG_USB_CONFIGFS_F_FS is not set/CONFIG_USB_CONFIGFS_F_FS=y/' \
+            -e 's/^CONFIG_USB_CONFIGFS_F_FS=m$/CONFIG_USB_CONFIGFS_F_FS=y/' \
+            -e 's/^# CONFIG_USB_GADGET_FS is not set/CONFIG_USB_GADGET_FS=y/' \
+            -e 's/^CONFIG_USB_GADGET_FS=m$/CONFIG_USB_GADGET_FS=y/' \
+            -e 's/^# CONFIG_SND_SOC_QCOM is not set/CONFIG_SND_SOC_QCOM=y/' \
+            -e 's/^CONFIG_SND_SOC_QCOM=m$/CONFIG_SND_SOC_QCOM=y/' \
+            -e 's/^# CONFIG_SND_SOC_WCD9341 is not set/CONFIG_SND_SOC_WCD9341=y/' \
+            -e 's/^CONFIG_SND_SOC_WCD9341=m$/CONFIG_SND_SOC_WCD9341=y/' \
+            -e 's/^# CONFIG_SND_SOC_WCD9335 is not set/CONFIG_SND_SOC_WCD9335=y/' \
+            -e 's/^CONFIG_SND_SOC_WCD9335=m$/CONFIG_SND_SOC_WCD9335=y/' \
+            -e 's/^# CONFIG_SND_SOC_QCOM_WCD9341 is not set/CONFIG_SND_SOC_QCOM_WCD9341=y/' \
+            -e 's/^CONFIG_SND_SOC_QCOM_WCD9341=m$/CONFIG_SND_SOC_QCOM_WCD9341=y/' \
+            -e 's/^# CONFIG_SND_SOC_QCOM_WCD9335 is not set/CONFIG_SND_SOC_QCOM_WCD9335=y/' \
+            -e 's/^CONFIG_SND_SOC_QCOM_WCD9335=m$/CONFIG_SND_SOC_QCOM_WCD9335=y/' \
+            -e 's/^# CONFIG_SND_SOC_QCOM_SMD is not set/CONFIG_SND_SOC_QCOM_SMD=y/' \
+            -e 's/^CONFIG_SND_SOC_QCOM_SMD=m$/CONFIG_SND_SOC_QCOM_SMD=y/' \
             "$KCFG"
           python3 - <<'PY'
           p="/work/pmaports/device/testing/device-xiaomi-whyred/APKBUILD"
@@ -71,8 +93,26 @@ jobs:
           PY
           pmbootstrap --as-root status
           pmbootstrap --as-root checksum device-xiaomi-whyred
-          pmbootstrap --as-root --details-to-stdout build device-xiaomi-whyred --force || { echo '=== BUILD ERROR LINES ==='; grep -n -iE 'error|conflict|unable|failed|assert|permission|denied|path|not found' /work/pmos-work/log.txt | tail -100; echo '=== LAST 120 ==='; tail -n 120 /work/pmos-work/log.txt; exit 1; }
-          pmbootstrap --as-root --details-to-stdout install --android-recovery-zip --password 147147 --no-firewall \
+           pmbootstrap --as-root --details-to-stdout build device-xiaomi-whyred --force || { echo '=== BUILD ERROR LINES ==='; grep -n -iE 'error|conflict|unable|failed|assert|permission|denied|path|not found' /work/pmos-work/log.txt | tail -100; echo '=== LAST 120 ==='; tail -n 120 /work/pmos-work/log.txt; exit 1; }
+           ROOTFS=/work/pmos-work/chroot_rootfs_xiaomi-whyred
+           mkdir -p "$ROOTFS"/etc/xdg
+           cat > "$ROOTFS"/etc/xdg/kwinrc <<'EOF'
+[Compositing]
+Enabled=true
+OpenGLIsUnsafe=false
+[Effect-Blur]
+Enabled=false
+[Effect-Shadow]
+Enabled=false
+EOF
+cat > "$ROOTFS"/etc/xdg/kdeglobals <<'EOF'
+[KDE]
+AnimationSpeed=0
+EOF
+mkdir -p "$ROOTFS"/etc/xdg/autostart
+rm -f "$ROOTFS"/etc/xdg/autostart/baloo_file.desktop "$ROOTFS"/etc/xdg/autostart/akonadi.* "$ROOTFS"/etc/xdg/autostart/kwalletd5.desktop "$ROOTFS"/etc/xdg/autostart/krunner.desktop 2>/dev/null || true
+printf 'performance\n' > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || true
+pmbootstrap --as-root --details-to-stdout install --android-recovery-zip --password 147147 --no-firewall \
             --add xkeyboard-config --add font-noto --add ttf-dejavu --add htop --add firefox || { echo '=== APK ERROR LINES ==='; grep -n -iE 'error|conflict|unable|failed|no space|break' /work/pmos-work/log.txt | tail -100; echo '=== LAST 120 ==='; tail -n 120 /work/pmos-work/log.txt; df -h; exit 1; }
           cp /work/pmos-work/chroot_buildroot_aarch64/var/lib/postmarketos-android-recovery-installer/pmos-*.zip /work/pmos-whyred.zip
           ls -lh /work/pmos-whyred.zip
