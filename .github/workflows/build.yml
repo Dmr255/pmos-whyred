@@ -5,7 +5,7 @@ on:
       ui:
         description: 'UI package'
         required: true
-        default: 'sxmo-de-sway'
+        default: 'plasma-mobile'
       channel:
         description: 'Channel'
         required: true
@@ -15,9 +15,9 @@ on:
         required: true
         default: 'tianma'
       marker:
-        description: 'Build marker (e.g. sxmo-1)'
+        description: 'Build marker (e.g. plasma-1)'
         required: true
-        default: 'sxmo-1'
+        default: 'plasma-1'
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -81,11 +81,7 @@ jobs:
           new='''package() {
           	devicepkg_package $startdir $pkgname
           	mkdir -p "$pkgdir"/etc/profile.d
-          	printf 'export XKB_DEFAULT_LAYOUT=us\\nexport XKB_DEFAULT_MODEL=pc105\\nexport SXMO_KEYBOARD=wvkbd-mobintl\\nexport MESA_LOADER_DRIVER_OVERRIDE=msm\\nexport GALLIUM_DRIVER=freedreno\\nunset LIBGL_ALWAYS_SOFTWARE\\nexport XDG_DATA_DIRS="/etc/xdg:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"\\n' > "$pkgdir"/etc/profile.d/keyboard.sh
-          	mkdir -p "$pkgdir"/etc/xdg/sxmo/default_hooks
-          	printf '%s\\n' '#!/bin/sh' 'setsid -f sxmo_keyboard.sh open >/dev/null 2>&1' 'exec /usr/share/sxmo/default_hooks/sxmo_hook_start.sh "$@"' > "$pkgdir"/etc/xdg/sxmo/default_hooks/sxmo_hook_start.sh
-          	printf '%s\\n' '#!/bin/sh' '/usr/share/sxmo/default_hooks/sxmo_hook_apps.sh "$@"' 'printf "%s\\n" "Terminal ^ 0 ^ foot"' > "$pkgdir"/etc/xdg/sxmo/default_hooks/sxmo_hook_apps.sh
-          	chmod +x "$pkgdir"/etc/xdg/sxmo/default_hooks/sxmo_hook_start.sh "$pkgdir"/etc/xdg/sxmo/default_hooks/sxmo_hook_apps.sh
+          	printf 'export XKB_DEFAULT_LAYOUT=us\\nexport XKB_DEFAULT_MODEL=pc105\\nexport MESA_LOADER_DRIVER_OVERRIDE=msm\\nexport GALLIUM_DRIVER=freedreno\\nunset LIBGL_ALWAYS_SOFTWARE\\nexport XDG_DATA_DIRS="/etc/xdg:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"\\n' > "$pkgdir"/etc/profile.d/keyboard.sh
           }'''
           assert old in s, "package() block not found"
           s=s.replace(old,new)
@@ -97,22 +93,21 @@ jobs:
            ROOTFS=/work/pmos-work/chroot_rootfs_xiaomi-whyred
            mkdir -p "$ROOTFS"/etc/xdg
            cat > "$ROOTFS"/etc/xdg/kwinrc <<'EOF'
-[Compositing]
-Enabled=true
-OpenGLIsUnsafe=false
-[Effect-Blur]
-Enabled=false
-[Effect-Shadow]
-Enabled=false
-EOF
-cat > "$ROOTFS"/etc/xdg/kdeglobals <<'EOF'
-[KDE]
-AnimationSpeed=0
-EOF
-mkdir -p "$ROOTFS"/etc/xdg/autostart
-rm -f "$ROOTFS"/etc/xdg/autostart/baloo_file.desktop "$ROOTFS"/etc/xdg/autostart/akonadi.* "$ROOTFS"/etc/xdg/autostart/kwalletd5.desktop "$ROOTFS"/etc/xdg/autostart/krunner.desktop 2>/dev/null || true
-printf 'performance\n' > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || true
-pmbootstrap --as-root --details-to-stdout install --android-recovery-zip --password 147147 --no-firewall \
+          [Compositing]
+          Enabled=true
+          OpenGLIsUnsafe=false
+          [Effect-Blur]
+          Enabled=false
+          [Effect-Shadow]
+          Enabled=false
+          EOF
+          cat > "$ROOTFS"/etc/xdg/kdeglobals <<'EOF'
+          [KDE]
+          AnimationSpeed=0
+          EOF
+          mkdir -p "$ROOTFS"/etc/xdg/autostart
+          rm -f "$ROOTFS"/etc/xdg/autostart/baloo_file.desktop "$ROOTFS"/etc/xdg/autostart/akonadi.* "$ROOTFS"/etc/xdg/autostart/kwalletd5.desktop "$ROOTFS"/etc/xdg/autostart/krunner.desktop 2>/dev/null || true
+          pmbootstrap --as-root --details-to-stdout install --android-recovery-zip --password 147147 --no-firewall \
             --add xkeyboard-config --add font-noto --add ttf-dejavu --add htop --add firefox || { echo '=== APK ERROR LINES ==='; grep -n -iE 'error|conflict|unable|failed|no space|break' /work/pmos-work/log.txt | tail -100; echo '=== LAST 120 ==='; tail -n 120 /work/pmos-work/log.txt; df -h; exit 1; }
           cp /work/pmos-work/chroot_buildroot_aarch64/var/lib/postmarketos-android-recovery-installer/pmos-*.zip /work/pmos-whyred.zip
           ls -lh /work/pmos-whyred.zip
@@ -128,4 +123,4 @@ pmbootstrap --as-root --details-to-stdout install --android-recovery-zip --passw
           TAG="pmos-whyred-${MARKER}-$(date -u +%Y%m%d%H%M)"
           gh release create "$TAG" pmos-whyred.zip \
             --title "Nura/pmOS whyred ${MARKER} ($UI)" \
-            --notes "MARKER: ${MARKER} | Device: xiaomi-whyred | UI: $UI | Channel: $CHANNEL | DTB: $DTB. SXMO touch UI + zram 1.5G + early services trimmed. Flash from OrangeFox recovery."
+            --notes "MARKER: ${MARKER} | Device: xiaomi-whyred | UI: $UI | Channel: $CHANNEL | DTB: $DTB. Plasma Mobile touch UI + KWin tweaks + zram 60% + early services trimmed. Flash from OrangeFox recovery."
