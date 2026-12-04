@@ -7,7 +7,7 @@ whyred from **OrangeFox recovery**. Two deliverables are built here:
 
 | Image | Base | UI | Status |
 |-------|------|----|--------|
-| **Nura / postmarketOS** | Alpine + pmOS kernel `7.2.15-sdm660` | SXMO (sway) | Boots, UI working; font rendering under investigation |
+| **Nura / postmarketOS** | Alpine + pmOS kernel `7.2.15-sdm660` | Plasma Mobile (Wayland) | Boots, UI working; font rendering under investigation |
 | **Debian XFCE** | Debian bookworm arm64 + pmOS kernel | XFCE4 | Installer fixed through v8, boot verification in progress |
 
 ---
@@ -47,7 +47,7 @@ Whyred_linux/
 │   └── Project.md
 ├── debian-build.sh                  # Debian XFCE build script (CI)
 ├── .github/workflows/
-│   ├── build.yml                    # Nura/pmOS (SXMO) build + release
+│   ├── build.yml                    # Nura/pmOS (Plasma Mobile) build + release
 │   └── debian.yml                   # Debian XFCE build + release
 └── docs/
     └── session-log.md               # archived development session (secrets redacted)
@@ -60,7 +60,7 @@ Whyred_linux/
 Both pipelines are GitHub Actions and are triggered manually
 (`workflow_dispatch`).
 
-### Nura / postmarketOS (SXMO)
+### Nura / postmarketOS (Plasma Mobile)
 
 `build.yml` — runs on `ubuntu-24.04`, builds inside the `alpine:latest`
 container using `pmbootstrap` against `gitlab.nura.eco/nura/pmaports`.
@@ -69,10 +69,10 @@ Inputs:
 
 | Input | Default | Meaning |
 |-------|---------|---------|
-| `ui` | `sxmo-de-sway` | pmOS UI package |
+| `ui` | `plasma-mobile` | pmOS UI package |
 | `channel` | `edge` | pmOS channel |
 | `dtb_variant` | `tianma` | Panel DTB (`tianma` / alternative panel) |
-| `marker` | `sxmo-1` | Release tag marker |
+| `marker` | `plasma-1` | Release tag marker |
 
 What it does:
 
@@ -80,8 +80,7 @@ What it does:
 - Patches `deviceinfo` for the panel DTB and `deviceinfo_zram_swap_pct="60"`.
 - Enables kernel options: cpufreq NVMEM/HW, USB OTG/gadget/configfs, and
   Qualcomm audio (`SND_SOC_QCOM`, WCD9341/WCD9335, SMD).
-- Injects `/etc/profile.d` keyboard/graphics env, SXMO start hooks, and a
-  Terminal entry.
+- Injects `/etc/profile.d` keyboard/graphics env.
 - Drops KWin/KDE optimization config and disables baloo/akonadi/kwallet/krunner.
 - Builds `pmbootstrap install --android-recovery-zip --password 147147`.
 - Publishes `pmos-whyred-<marker>-<timestamp>.zip`.
@@ -148,7 +147,7 @@ debugging.
 
 ## Known issues
 
-- **Font rendering on the pmOS/SXMO image** — fonts installed (`font-noto`,
+- **Font rendering on the pmOS/Plasma Mobile image** — fonts installed (`font-noto`,
   `ttf-dejavu`) and an `fc-cache` boot service exists, but the user reports text
   still does not render. Not yet root-caused.
 - **Debian boot** — the installer succeeds since v8; boot verification on real

@@ -10,8 +10,8 @@ Full technical documentation for booting Linux on the Xiaomi Redmi Note 5
 The project produces two recovery-flashable Linux images for whyred, both reusing
 the postmarketOS (pmOS) kernel and device support:
 
-1. **Nura / postmarketOS** — Alpine-based, SXMO (sway) mobile UI, built with
-   `pmbootstrap`.
+1. **Nura / postmarketOS** — Alpine-based, Plasma Mobile (Wayland) UI, built
+   with `pmbootstrap`.
 2. **Debian XFCE** — Debian bookworm arm64 rootfs + XFCE4 desktop, built with
    `debootstrap` and the pmOS kernel.
 
@@ -57,8 +57,8 @@ tracked files (before this doc repo): `.github/workflows/build.yml`,
 - Work dir `/work/pmos-work`, config `pmbootstrap_v3.cfg`, channel `edge`,
   device `xiaomi-whyred`, user `user`.
 
-Inputs (`workflow_dispatch`): `ui` (default `sxmo-de-sway`), `channel`
-(`edge`), `dtb_variant` (`tianma`), `marker` (`sxmo-1`).
+Inputs (`workflow_dispatch`): `ui` (default `plasma-mobile`), `channel`
+(`edge`), `dtb_variant` (`tianma`), `marker` (`plasma-1`).
 
 Patches applied before build:
 
@@ -72,16 +72,13 @@ Patches applied before build:
     `SND_SOC_QCOM_WCD9341=y`, `SND_SOC_QCOM_WCD9335=y`, `SND_SOC_QCOM_SMD=y`
 - `APKBUILD` `package()` additions:
   - `/etc/profile.d/keyboard.sh`: `XKB_DEFAULT_LAYOUT=us`,
-    `XKB_DEFAULT_MODEL=pc105`, `SXMO_KEYBOARD=wvkbd-mobintl`,
-    `MESA_LOADER_DRIVER_OVERRIDE=msm`, `GALLIUM_DRIVER=freedreno`,
-    unset `LIBGL_ALWAYS_SOFTWARE`, extend `XDG_DATA_DIRS`.
-  - SXMO default hooks: start hook opens `sxmo_keyboard.sh`, apps hook adds a
-    Terminal entry (`foot`).
+    `XKB_DEFAULT_MODEL=pc105`, `MESA_LOADER_DRIVER_OVERRIDE=msm`,
+    `GALLIUM_DRIVER=freedreno`, unset `LIBGL_ALWAYS_SOFTWARE`, extend
+    `XDG_DATA_DIRS`.
 - Post-build rootfs tweaks:
   - `/etc/xdg/kwinrc`: compositing on, `OpenGLIsUnsafe=false`, blur/shadow off.
   - `/etc/xdg/kdeglobals`: `AnimationSpeed=0`.
   - Remove autostart: baloo, akonadi, kwalletd5, krunner.
-  - Set CPU governor to `performance`.
 - Install: `pmbootstrap --details-to-stdout install --android-recovery-zip
   --password 147147 --no-firewall --add xkeyboard-config --add font-noto
   --add ttf-dejavu --add htop --add firefox`.
@@ -206,13 +203,14 @@ reboot
 The raw transcript is archived at [`../docs/session-log.md`](../docs/session-log.md).
 Key milestones:
 
-### postmarketOS / SXMO
-- Kernel `7.2.15-sdm660`, SXMO Sway image boots and the UI works.
+### postmarketOS / Plasma Mobile
+- Kernel `7.2.15-sdm660`; the UI went through XFCE4 → SXMO → **Plasma Mobile**
+  (KWin/KDE tweaks). The Plasma Mobile image boots and the UI works.
 - Persisted **font rendering problem**: installed `font-noto` + `ttf-dejavu`,
   added boot `fc-cache`, disabled XFCE compositing — user still reports no text.
   Root cause **not yet found**.
-- Added zram 60%, OTG/gadget/configfs, audio codec configs, KWin/KDE
-  optimizations, performance governor, disabled heavy KDE services.
+- Added zram 60%, OTG/gadget/configfs, audio codec configs, and KWin/KDE
+  optimizations; disabled heavy KDE services.
 
 ### Debian XFCE installer iterations
 | Build | Problem | Fix |
@@ -265,8 +263,9 @@ Release notes template:
    for `BUILD 8`, then check `/tmp/boot-debug.log` on the system partition for
    `root_mount=1`, and confirm `switch_root` into Debian.
 2. **pmOS font rendering** — diagnose why text does not render (fontconfig
-   cache, DPI, mesa/freedreno, SXMO/Wayland font stack). Candidate probes:
-   `fc-list`, `fc-match`, compare SXMO logs, try a different font backend.
+   cache, DPI, mesa/freedreno, Plasma Mobile/Wayland font stack). Candidate
+   probes: `fc-list`, `fc-match`, compare Plasma Mobile logs, try a different
+   font backend.
 3. **Rotate the leaked GitHub token** — see security section; the exposed PAT
    must be revoked and a fresh one obtained via `gh auth login`.
 4. Optionally unify both pipelines/documentation under this repo.

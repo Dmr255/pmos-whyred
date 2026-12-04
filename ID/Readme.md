@@ -7,7 +7,7 @@ mem-boot Linux asli di whyred dari **OrangeFox recovery**. Ada dua hasil build:
 
 | Image | Basis | UI | Status |
 |-------|-------|----|--------|
-| **Nura / postmarketOS** | Alpine + kernel pmOS `7.2.15-sdm660` | SXMO (sway) | Boot, UI jalan; rendering font masih diselidiki |
+| **Nura / postmarketOS** | Alpine + kernel pmOS `7.2.15-sdm660` | Plasma Mobile (Wayland) | Boot, UI jalan; rendering font masih diselidiki |
 | **Debian XFCE** | Debian bookworm arm64 + kernel pmOS | XFCE4 | Installer beres sampai v8, verifikasi boot sedang berjalan |
 
 ---
@@ -47,7 +47,7 @@ Whyred_linux/
 │   └── Project.md
 ├── debian-build.sh                  # skrip build Debian XFCE (CI)
 ├── .github/workflows/
-│   ├── build.yml                    # build + rilis Nura/pmOS (SXMO)
+│   ├── build.yml                    # build + rilis Nura/pmOS (Plasma Mobile)
 │   └── debian.yml                   # build + rilis Debian XFCE
 └── docs/
     └── session-log.md               # arsip sesi pengembangan (token di-redact)
@@ -60,7 +60,7 @@ Whyred_linux/
 Kedua pipeline memakai GitHub Actions dan dijalankan manual
 (`workflow_dispatch`).
 
-### Nura / postmarketOS (SXMO)
+### Nura / postmarketOS (Plasma Mobile)
 
 `build.yml` — jalan di `ubuntu-24.04`, build di dalam container
 `alpine:latest` memakai `pmbootstrap` terhadap `gitlab.nura.eco/nura/pmaports`.
@@ -69,10 +69,10 @@ Input:
 
 | Input | Default | Arti |
 |-------|---------|------|
-| `ui` | `sxmo-de-sway` | Paket UI pmOS |
+| `ui` | `plasma-mobile` | Paket UI pmOS |
 | `channel` | `edge` | Channel pmOS |
 | `dtb_variant` | `tianma` | DTB panel (`tianma` / varian lain) |
-| `marker` | `sxmo-1` | Penanda tag rilis |
+| `marker` | `plasma-1` | Penanda tag rilis |
 
 Yang dilakukan:
 
@@ -80,8 +80,7 @@ Yang dilakukan:
 - Patch `deviceinfo` untuk DTB panel dan `deviceinfo_zram_swap_pct="60"`.
 - Aktifkan opsi kernel: cpufreq NVMEM/HW, USB OTG/gadget/configfs, dan audio
   Qualcomm (`SND_SOC_QCOM`, WCD9341/WCD9335, SMD).
-- Sisipkan env keyboard/grafis `/etc/profile.d`, hook start SXMO, dan entri
-  Terminal.
+- Sisipkan env keyboard/grafis `/etc/profile.d`.
 - Tambah konfigurasi optimasi KWin/KDE dan matikan baloo/akonadi/kwallet/krunner.
 - Build `pmbootstrap install --android-recovery-zip --password 147147`.
 - Rilis `pmos-whyred-<marker>-<timestamp>.zip`.
@@ -147,7 +146,7 @@ debugging.
 
 ## Masalah yang diketahui
 
-- **Rendering font di image pmOS/SXMO** — font sudah terpasang (`font-noto`,
+- **Rendering font di image pmOS/Plasma Mobile** — font sudah terpasang (`font-noto`,
   `ttf-dejavu`) dan ada service `fc-cache` saat boot, tetapi pengguna melaporkan
   teks tetap tidak muncul. Belum ditemukan akar masalahnya.
 - **Boot Debian** — installer sukses sejak v8; verifikasi boot di hardware asli

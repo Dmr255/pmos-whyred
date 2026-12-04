@@ -19,7 +19,7 @@ Redmi Note 5 (whyred). Isinya bukan ROM Android, melainkan:
 
 1. **Pipeline CI/CD** (GitHub Actions) yang membangun image Linux siap-flash:
    - **Nura / postmarketOS** — Alpine + kernel pmOS `7.2.15-sdm660`, UI mobile
-     SXMO (sway). Dibangun dengan `pmbootstrap`.
+     Plasma Mobile (Wayland). Dibangun dengan `pmbootstrap`.
    - **Debian XFCE** — Debian bookworm arm64 + desktop XFCE4, memakai kernel,
      modul, dan firmware dari pmOS. Dibangun dengan `debootstrap`.
 2. **Skrip build** (`debian-build.sh`) dan definisi workflow.
@@ -38,7 +38,7 @@ bisa langsung di-flash dari recovery — tanpa perlu fastboot/PC.
 
 1. Buka tab [**Releases**](https://github.com/Dmr255/pmos-whyred/releases).
 2. Pilih image:
-   - `pmos-whyred-*` → Nura/postmarketOS + SXMO.
+   - `pmos-whyred-*` → Nura/postmarketOS + Plasma Mobile.
    - `debian-whyred-v*` → Debian XFCE.
 3. Unduh ZIP terbaru.
 4. Boot HP ke **OrangeFox recovery**.
@@ -67,7 +67,7 @@ Detail tiap langkah build ada di [EN/Project.md](EN/Project.md) atau
 
 ### C. Sebagai kontributor — mau ubah build
 
-- Ubah `.github/workflows/build.yml` untuk image pmOS/SXMO.
+- Ubah `.github/workflows/build.yml` untuk image pmOS/Plasma Mobile.
 - Ubah `.github/workflows/debian.yml` + `debian-build.sh` untuk image Debian.
 - Commit & push ke `main`; workflow hanya jalan saat dipicu manual, jadi
   perubahan tidak otomatis mem-build sampai kamu menekan *Run workflow*.
@@ -88,7 +88,7 @@ Whyred_linux/
 │   └── Project.md
 ├── debian-build.sh                  # skrip build Debian XFCE
 ├── .github/workflows/
-│   ├── build.yml                    # Nura/pmOS (SXMO)
+│   ├── build.yml                    # Nura/pmOS (Plasma Mobile)
 │   └── debian.yml                   # Debian XFCE
 └── docs/
     └── session-log.md               # arsip sesi (token di-redact)
@@ -100,7 +100,7 @@ Whyred_linux/
 
 | Image | Basis | UI | Status |
 |-------|-------|----|--------|
-| **Nura / postmarketOS** | Alpine + kernel pmOS `7.2.15-sdm660` | SXMO (sway) | Boot, UI jalan; rendering font masih diselidiki |
+| **Nura / postmarketOS** | Alpine + kernel pmOS `7.2.15-sdm660` | Plasma Mobile (Wayland) | Boot, UI jalan; rendering font masih diselidiki |
 | **Debian XFCE** | Debian bookworm arm64 + kernel pmOS | XFCE4 | Installer beres sampai v8, verifikasi boot berjalan |
 
 Kredensial bawaan / Default credentials: `user` / `147147`.

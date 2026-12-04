@@ -10,8 +10,8 @@ Dokumentasi teknis lengkap untuk mem-boot Linux di Xiaomi Redmi Note 5
 Proyek ini menghasilkan dua image Linux yang bisa di-flash dari recovery untuk
 whyred, keduanya memakai ulang kernel dan dukungan perangkat postmarketOS (pmOS):
 
-1. **Nura / postmarketOS** — berbasis Alpine, UI mobile SXMO (sway), dibangun
-   dengan `pmbootstrap`.
+1. **Nura / postmarketOS** — berbasis Alpine, UI mobile Plasma Mobile
+   (Wayland), dibangun dengan `pmbootstrap`.
 2. **Debian XFCE** — rootfs Debian bookworm arm64 + desktop XFCE4, dibangun
    dengan `debootstrap` dan kernel pmOS.
 
@@ -58,8 +58,8 @@ di-track (sebelum repo dokumentasi ini): `.github/workflows/build.yml`,
 - Work dir `/work/pmos-work`, config `pmbootstrap_v3.cfg`, channel `edge`,
   device `xiaomi-whyred`, user `user`.
 
-Input (`workflow_dispatch`): `ui` (default `sxmo-de-sway`), `channel` (`edge`),
-`dtb_variant` (`tianma`), `marker` (`sxmo-1`).
+Input (`workflow_dispatch`): `ui` (default `plasma-mobile`), `channel` (`edge`),
+`dtb_variant` (`tianma`), `marker` (`plasma-1`).
 
 Patch yang diterapkan sebelum build:
 
@@ -73,17 +73,14 @@ Patch yang diterapkan sebelum build:
     `SND_SOC_QCOM_WCD9341=y`, `SND_SOC_QCOM_WCD9335=y`, `SND_SOC_QCOM_SMD=y`
 - Tambahan `package()` di `APKBUILD`:
   - `/etc/profile.d/keyboard.sh`: `XKB_DEFAULT_LAYOUT=us`,
-    `XKB_DEFAULT_MODEL=pc105`, `SXMO_KEYBOARD=wvkbd-mobintl`,
-    `MESA_LOADER_DRIVER_OVERRIDE=msm`, `GALLIUM_DRIVER=freedreno`,
-    unset `LIBGL_ALWAYS_SOFTWARE`, extend `XDG_DATA_DIRS`.
-  - Hook default SXMO: hook start membuka `sxmo_keyboard.sh`, hook apps
-    menambah entri Terminal (`foot`).
+    `XKB_DEFAULT_MODEL=pc105`, `MESA_LOADER_DRIVER_OVERRIDE=msm`,
+    `GALLIUM_DRIVER=freedreno`, unset `LIBGL_ALWAYS_SOFTWARE`, extend
+    `XDG_DATA_DIRS`.
 - Tweaks rootfs setelah build:
   - `/etc/xdg/kwinrc`: compositing aktif, `OpenGLIsUnsafe=false`, blur/shadow
     nonaktif.
   - `/etc/xdg/kdeglobals`: `AnimationSpeed=0`.
   - Hapus autostart: baloo, akonadi, kwalletd5, krunner.
-  - Set governor CPU ke `performance`.
 - Install: `pmbootstrap --details-to-stdout install --android-recovery-zip
   --password 147147 --no-firewall --add xkeyboard-config --add font-noto
   --add ttf-dejavu --add htop --add firefox`.
@@ -207,13 +204,14 @@ reboot
 Transkrip mentah diarsipkan di [`../docs/session-log.md`](../docs/session-log.md).
 Milestone penting:
 
-### postmarketOS / SXMO
-- Kernel `7.2.15-sdm660`, image SXMO Sway boot dan UI jalan.
+### postmarketOS / Plasma Mobile
+- Kernel `7.2.15-sdm660`; UI melewati XFCE4 → SXMO → **Plasma Mobile** (tweak
+  KWin/KDE). Image Plasma Mobile boot dan UI jalan.
 - **Masalah rendering font** masih ada: sudah pasang `font-noto` +
   `ttf-dejavu`, tambah `fc-cache` saat boot, matikan compositing XFCE — pengguna
   tetap melaporkan tidak ada teks. Akar masalah **belum ditemukan**.
-- Tambah zram 60%, OTG/gadget/configfs, config codec audio, optimasi KWin/KDE,
-  governor performance, matikan service KDE berat.
+- Tambah zram 60%, OTG/gadget/configfs, config codec audio, dan optimasi
+  KWin/KDE; matikan service KDE berat.
 
 ### Iterasi installer Debian XFCE
 | Build | Masalah | Perbaikan |
@@ -266,8 +264,9 @@ Template catatan rilis:
    untuk `BUILD 8`, lalu cek `/tmp/boot-debug.log` di partisi system untuk
    `root_mount=1`, dan pastikan `switch_root` masuk ke Debian.
 2. **Rendering font pmOS** — diagnosis kenapa teks tidak muncul (cache
-   fontconfig, DPI, mesa/freedreno, stack font SXMO/Wayland). Probe kandidat:
-   `fc-list`, `fc-match`, bandingkan log SXMO, coba backend font lain.
+   fontconfig, DPI, mesa/freedreno, stack font Plasma Mobile/Wayland). Probe
+   kandidat: `fc-list`, `fc-match`, bandingkan log Plasma Mobile, coba backend
+   font lain.
 3. **Rotasi token GitHub yang bocor** — lihat bagian keamanan; PAT yang
    terekspos harus dicabut dan token baru didapat lewat `gh auth login`.
 4. Opsional: satukan kedua pipeline/dokumentasi di bawah repo ini.

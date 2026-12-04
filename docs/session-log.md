@@ -26,8 +26,10 @@ di-flash dari recovery OrangeFox tanpa PC.
 
 Dua jalur dicoba:
 
-1. **postmarketOS (pmOS) + XFCE4** — jalur resmi, dibangun lewat `pmbootstrap` di GitHub Actions.
-   Hasil: bisa boot dan login, tetapi **huruf/angka di keyboard dan UI tidak muncul** (font blank).
+1. **postmarketOS (pmOS)** — jalur resmi, dibangun lewat `pmbootstrap` di GitHub Actions.
+   UI sempat diuji dengan XFCE4 lalu SXMO, dan akhirnya diganti ke **Plasma Mobile**
+   (tweak KWin/KDE). Pada uji XFCE4/SXMO muncul gejala **huruf/angka di keyboard
+   dan UI tidak tampil** (font blank).
 2. **Debian 12 bookworm arm64 + XFCE4** — jalur custom: kernel + modul + firmware diambil dari
    pmOS, rootfs Debian dirakit dengan `debootstrap`, lalu dibungkus jadi ZIP installer recovery.
 
@@ -50,7 +52,7 @@ Status akhir sesi:
 
 ---
 
-## 3. Fase 1 — postmarketOS + XFCE4 dan bug font
+## 3. Fase 1 — postmarketOS (XFCE4 → SXMO → Plasma Mobile) dan bug font
 
 ### 3.1 Pipeline build pmOS
 
@@ -63,15 +65,17 @@ Workflow `.github/workflows/build.yml` (ubuntu-24.04) menjalankan build di dalam
 - Menambal `deviceinfo` (varian DTB, `deviceinfo_zram_swap_pct="60"`)
 - Menambal kernel untuk cpufreq NVMEM/HW, USB OTG/gadget/configfs,
   audio `SND_SOC_QCOM`/`WCD9341`/`WCD9335`/`SMD`
-- Menambah `/etc/profile.d/keyboard.sh` (layout XKB `us`/`pc105`, keyboard virtual,
+- Menambah `/etc/profile.d/keyboard.sh` (layout XKB `us`/`pc105`,
   override driver Mesa `msm`/`freedreno`)
-- Tweaking KWin/kdeglobals, mematikan baloo/akonadi/kwallet/krunner, governor `performance`
+- Tweaking KWin/kdeglobals (Plasma Mobile), mematikan baloo/akonadi/kwallet/krunner
 - Instalasi: `pmbootstrap --as-root install --android-recovery-zip --password 147147 \
   --no-firewall --add xkeyboard-config font-noto ttf-dejavu htop firefox`
 - Release: `pmos-whyred-<marker>-<UTC>`
 
-Build yang dipakai untuk uji font menginstal `postmarketos-ui-xfce4`
+Build awal yang dipakai untuk uji font menginstal `postmarketos-ui-xfce4`
 (terlihat di log: `postmarketos-ui-xfce4`, `xfwm4.xml`, `fc-cache.service`).
+Setelah itu UI diganti ke SXMO/Sway, lalu ke **Plasma Mobile** dengan tweak
+KWin/KDE; workflow `build.yml` sekarang default ke `ui=plasma-mobile`.
 
 ### 3.2 Percobaan perbaikan font (rilis `pmos-whyred-202611290830`)
 
@@ -339,7 +343,7 @@ Run GitHub Actions yang relevan (Debian): `46262449709`, `46263554130`, `4626505
 ```sh
 # pmOS: build via workflow
 gh workflow run build.yml --repo Dmr255/pmos-whyred --ref main \
-  -f dtb_variant=tianma -f marker=sxmo-1
+  -f dtb_variant=tianma -f marker=plasma-1
 
 # Debian: build dengan nomor build
 gh workflow run debian.yml --repo Dmr255/pmos-whyred --ref main -f build_no=8
