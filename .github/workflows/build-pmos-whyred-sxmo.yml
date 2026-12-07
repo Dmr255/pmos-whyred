@@ -107,7 +107,7 @@ jobs:
 
           ZIP=$(find /work/pmos-work -name 'pmos-*.zip' | head -1)
           cp "$ZIP" /work/artifacts/pmos-whyred-sxmo.zip
-          unzip -o /work/artifacts/pmos-whyred-sxmo.zip boot.img -d /work/artifacts/ || true
+          cp /work/pmos-work/chroot_rootfs_xiaomi-whyred/boot/boot.img /work/artifacts/boot.img
           find /work/pmos-work -name '*.apk' \( -name 'device-xiaomi-whyred-*' -o -name '*sdm660*.apk' \) -exec cp -f {} /work/artifacts/ \; 2>/dev/null || true
           ls -lh /work/artifacts
           df -h /
