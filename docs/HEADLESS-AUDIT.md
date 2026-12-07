@@ -36,7 +36,7 @@
 | `rootfs/usr/bin/wifi-headless-start` | modprobe WCNSS/ath10k, wait for `wlan0`, `ip link up`, wpa_supplicant `-B`, dhcpcd → dhclient → udhcpc fallback. |
 | `rootfs/usr/bin/usb-otg-host` | Unbinds any configfs gadget from its UDC and requests host role on writable `typec`/`usb_role` nodes. |
 | `rootfs/etc/init.d/*`, `rootfs/etc/systemd/system/*` | OpenRC + systemd + getty@tty1 autologin units for all three helpers. |
-| `rootfs/etc/wpa_supplicant/wpa_supplicant.conf`, `rootfs/etc/profile.d/headless-cli.sh`, `rootfs/etc/issue` | Headless Wi-Fi config and on-device CLI hints. |
+| `rootfs/etc/wpa_supplicant/wpa_supplicant.conf`, `rootfs/etc/profile.d/headless-cli.sh` | Headless Wi-Fi config and on-device CLI hints. (`/etc/issue` was removed: it conflicts with `postmarketos-release`.) |
 | `scripts/install-rootfs-config.sh` | Injects `rootfs/` into any rootfs and enables services for systemd/OpenRC/sysvinit; removes stale GUI autostart artifacts. |
 | `debian-build.sh` | XFCE/X fonts removed; CLI packages added; firmware symlinks; initramfs unblank + cmdline rewrite + `/bin/exec` fix; shared rootfs config installed; zip copied to workspace for artifact upload. |
 
