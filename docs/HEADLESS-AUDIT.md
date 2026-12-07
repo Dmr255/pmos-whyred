@@ -32,9 +32,9 @@
 | `scripts/patch-pmaports.sh` | CI-only text patcher: kernel config snippet, deviceinfo cmdline/zram, device APKBUILD headless deps + ships init scripts, kernel APKBUILD installs the panel DTB under the base name boot-deploy looks for. Skips downstream-only symbols. |
 | `linux-postmarketos-qcom-sdm660/config.snippet` | fbcon + TER16x32, cfg80211/mac80211 built-in, ath10k/WCNSS, USB host/dual-role, VBUS regulator. |
 | `device-xiaomi-whyred/deviceinfo.snippet` | `deviceinfo_kernel_cmdline_append="console=tty1 consoleblank=0 fbcon=font:TER16x32"`, zram 60%. Append form is used deliberately so pmOS's generated `root=`/`pmOS_*` args are not overwritten. `deviceinfo_dtb` stays at the base name; the kernel aport aliases the tianma DTB to it. |
-| `rootfs/usr/local/bin/headless-console-apply` | Writes 0 to `fb*/blank` and max brightness to both `lcd-backlight` and `backlight` sysfs paths. |
-| `rootfs/usr/local/bin/wifi-headless-start` | modprobe WCNSS/ath10k, wait for `wlan0`, `ip link up`, wpa_supplicant `-B`, dhcpcd → dhclient → udhcpc fallback. |
-| `rootfs/usr/local/bin/usb-otg-host` | Unbinds any configfs gadget from its UDC and requests host role on writable `typec`/`usb_role` nodes. |
+| `rootfs/usr/bin/headless-console-apply` | Writes 0 to `fb*/blank` and max brightness to both `lcd-backlight` and `backlight` sysfs paths. |
+| `rootfs/usr/bin/wifi-headless-start` | modprobe WCNSS/ath10k, wait for `wlan0`, `ip link up`, wpa_supplicant `-B`, dhcpcd → dhclient → udhcpc fallback. |
+| `rootfs/usr/bin/usb-otg-host` | Unbinds any configfs gadget from its UDC and requests host role on writable `typec`/`usb_role` nodes. |
 | `rootfs/etc/init.d/*`, `rootfs/etc/systemd/system/*` | OpenRC + systemd + getty@tty1 autologin units for all three helpers. |
 | `rootfs/etc/wpa_supplicant/wpa_supplicant.conf`, `rootfs/etc/profile.d/headless-cli.sh`, `rootfs/etc/issue` | Headless Wi-Fi config and on-device CLI hints. |
 | `scripts/install-rootfs-config.sh` | Injects `rootfs/` into any rootfs and enables services for systemd/OpenRC/sysvinit; removes stale GUI autostart artifacts. |

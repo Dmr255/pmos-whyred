@@ -8,7 +8,7 @@ depend()
 
 start()
 {
-	/usr/local/bin/usb-otg-host
+	/usr/bin/usb-otg-host
 }
 
 stop()

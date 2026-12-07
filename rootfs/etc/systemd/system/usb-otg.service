@@ -5,7 +5,7 @@ After=systemd-modules-load.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/local/bin/usb-otg-host
+ExecStart=/usr/bin/usb-otg-host
 
 [Install]
 WantedBy=multi-user.target

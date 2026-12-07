@@ -6,7 +6,7 @@ Wants=network.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/local/bin/wifi-headless-start
+ExecStart=/usr/bin/wifi-headless-start
 ExecStop=/usr/bin/pkill -x wpa_supplicant
 
 [Install]

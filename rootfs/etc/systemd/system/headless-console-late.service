@@ -5,7 +5,7 @@ After=multi-user.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/local/bin/headless-console-apply
+ExecStart=/usr/bin/headless-console-apply
 
 [Install]
 WantedBy=multi-user.target

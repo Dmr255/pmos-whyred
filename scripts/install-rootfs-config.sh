@@ -11,7 +11,7 @@ ROOTFS="${1:?usage: install-rootfs-config.sh /path/to/rootfs}"
 
 cp -a "$REPO/rootfs/." "$ROOTFS/"
 
-chmod 755 "$ROOTFS"/usr/local/bin/* 2>/dev/null || true
+chmod 755 "$ROOTFS"/usr/bin/headless-console-apply "$ROOTFS"/usr/bin/wifi-headless-start "$ROOTFS"/usr/bin/usb-otg-host 2>/dev/null || true
 chmod 755 "$ROOTFS"/etc/init.d/* 2>/dev/null || true
 
 # ---------------------------------------------------------------------------

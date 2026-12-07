@@ -9,7 +9,7 @@ depend()
 
 start()
 {
-	/usr/local/bin/wifi-headless-start
+	/usr/bin/wifi-headless-start
 }
 
 stop()

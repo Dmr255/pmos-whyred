@@ -8,7 +8,7 @@ depend()
 
 start()
 {
-	/usr/local/bin/headless-console-apply
+	/usr/bin/headless-console-apply
 }
 
 stop()
