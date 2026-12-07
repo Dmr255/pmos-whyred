@@ -28,9 +28,9 @@
 | `.github/workflows/build-pmos-whyred.yml` | New push + dispatch pipeline: free disk, pmbootstrap in Alpine runner, `ui=none`, local `device-*`/`linux-*` aport overlays copied into pmaports, `--strict` device+kernel builds, `install --no-fde`, `export`, `upload-artifact@v4` for `boot.img`, `rootfs.img`, `.apk`s. |
 | `.github/workflows/build.yml` | Recovery-zip pipeline converted to headless (`ui=none`), disk cleanup, no KWin/font/firefox packages, shared patch scripts. |
 | `.github/workflows/debian.yml` | Push + dispatch, disk cleanup, artifact upload for the headless Debian zip. |
-| `scripts/patch-pmaports.sh` | CI-only text patcher: kernel config snippet, deviceinfo cmdline/DTB/zram, device APKBUILD headless deps + ships init scripts in the device package. Skips downstream-only symbols. |
+| `scripts/patch-pmaports.sh` | CI-only text patcher: kernel config snippet, deviceinfo cmdline/zram, device APKBUILD headless deps + ships init scripts, kernel APKBUILD installs the panel DTB under the base name boot-deploy looks for. Skips downstream-only symbols. |
 | `linux-postmarketos-qcom-sdm660/config.snippet` | fbcon + TER16x32, cfg80211/mac80211 built-in, ath10k/WCNSS, USB host/dual-role, VBUS regulator. |
-| `device-xiaomi-whyred/deviceinfo.snippet` | `deviceinfo_kernel_cmdline_append="console=tty1 consoleblank=0 fbcon=font:TER16x32"`, zram 60%. Append form is used deliberately so pmOS's generated `root=`/`pmOS_*` args are not overwritten. |
+| `device-xiaomi-whyred/deviceinfo.snippet` | `deviceinfo_kernel_cmdline_append="console=tty1 consoleblank=0 fbcon=font:TER16x32"`, zram 60%. Append form is used deliberately so pmOS's generated `root=`/`pmOS_*` args are not overwritten. `deviceinfo_dtb` stays at the base name; the kernel aport aliases the tianma DTB to it. |
 | `rootfs/usr/local/bin/headless-console-apply` | Writes 0 to `fb*/blank` and max brightness to both `lcd-backlight` and `backlight` sysfs paths. |
 | `rootfs/usr/local/bin/wifi-headless-start` | modprobe WCNSS/ath10k, wait for `wlan0`, `ip link up`, wpa_supplicant `-B`, dhcpcd → dhclient → udhcpc fallback. |
 | `rootfs/usr/local/bin/usb-otg-host` | Unbinds any configfs gadget from its UDC and requests host role on writable `typec`/`usb_role` nodes. |

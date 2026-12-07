@@ -61,12 +61,12 @@ while IFS= read -r line || [ -n "$line" ]; do
 done < "$REPO/linux-postmarketos-qcom-sdm660/config.snippet"
 
 # ---------------------------------------------------------------------------
-# deviceinfo: panel DTB, non-blanking large-font console, zram.
+# deviceinfo: non-blanking large-font console, zram.
 # We use the *_append form so pmOS's generated root=/pmOS_* arguments are not
 # clobbered (a full deviceinfo_kernel_cmdline= assignment would replace them).
+# deviceinfo_dtb stays at qcom/sdm636-xiaomi-whyred: boot-deploy resolves that
+# name, so the kernel aport below installs the panel DTB under that base name.
 # ---------------------------------------------------------------------------
-sed -i "s|qcom/sdm636-xiaomi-whyred\"|qcom/sdm636-xiaomi-whyred-${DTB_VARIANT}\"|" "$DI"
-
 set_deviceinfo() {
 	key="$1"; val="$2"
 	if grep -qE "^${key}=" "$DI"; then
@@ -117,6 +117,22 @@ if ! grep -Fq 'cp -a "$startdir/rootfs/."' "$APK"; then
 		}
 		{ print }
 	' "$APK" > "$APK.tmp" && mv "$APK.tmp" "$APK"
+fi
+
+# ---------------------------------------------------------------------------
+# Kernel aport: mainline has sdm636-xiaomi-whyred-<panel>.dtb but boot-deploy
+# asks for the base name. Install the chosen panel DTB under the base name too.
+# ---------------------------------------------------------------------------
+KAPK="$PMAPORTS/device/testing/linux-postmarketos-qcom-sdm660/APKBUILD"
+if ! grep -Fq 'sdm636-xiaomi-whyred.dtb' "$KAPK"; then
+	awk -v variant="$DTB_VARIANT" '
+		/rm -r / && /dtbs-tmp/ && !done {
+			print "\tcp \"$pkgdir/boot/dtbs/qcom/sdm636-xiaomi-whyred-" variant ".dtb\" \\"
+			print "\t\t\"$pkgdir/boot/dtbs/qcom/sdm636-xiaomi-whyred.dtb\""
+			done=1
+		}
+		{ print }
+	' "$KAPK" > "$KAPK.tmp" && mv "$KAPK.tmp" "$KAPK"
 fi
 
 echo "patched: $DEV and $KCFG"
