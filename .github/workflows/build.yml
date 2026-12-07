@@ -64,7 +64,7 @@ jobs:
           pmbootstrap --as-root --details-to-stdout build --strict --force linux-postmarketos-qcom-sdm660 || { tail -n 120 /work/pmos-work/log.txt; exit 1; }
 
           pmbootstrap --as-root --details-to-stdout install --android-recovery-zip \
-            --password 147147 --no-firewall \
+            --password 147147 \
             --add wpa_supplicant --add iw --add iproute2 --add dhcpcd \
             --add usbutils --add tmux --add nano --add openssh --add kmod \
             --add busybox-extras || { tail -n 120 /work/pmos-work/log.txt; exit 1; }

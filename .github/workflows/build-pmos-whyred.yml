@@ -70,7 +70,7 @@ jobs:
           # No FDE: the console must be usable immediately after boot and the
           # rootfs must be mountable from recovery for debugging.
           pmbootstrap --as-root --details-to-stdout install --no-fde \
-            --password 147147 --no-firewall \
+            --password 147147 \
             --add wpa_supplicant --add iw --add iproute2 --add dhcpcd \
             --add usbutils --add tmux --add nano --add openssh --add kmod \
             --add busybox-extras || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
