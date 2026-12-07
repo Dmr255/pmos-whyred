@@ -24,7 +24,7 @@ Dua image yang dihasilkan, keduanya headless:
 |---|---|---|
 | **Nura / postmarketOS** | Alpine + kernel pmOS `7.2.15-sdm660` (`ui=none`) | Framebuffer console `tty1` + TER16x32 |
 | **Nura / postmarketOS + SXMO** | Alpine + kernel pmOS, `ui=sxmo` (Sway, UI paling ringan) | SXMO + fallback console `tty1` TER16x32 |
-| **Debian headless** | Debian bookworm arm64 + kernel pmOS | Framebuffer console `tty1` + agetty |
+| **Debian headless** | Debian bookworm arm64 + kernel pmOS | Framebuffer console `tty1` + agetty | **Tidak didukung** — masih kernel panic, workflow dimatikan |
 
 Keduanya: Wi-Fi `wlan0` (WCNSS/ath10k), USB host + dual-role OTG, SSH sebagai
 escape hatch, login `user` / `147147`.

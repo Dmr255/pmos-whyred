@@ -9,6 +9,9 @@ on:
         default: '9'
 jobs:
   build:
+    # Disabled: the Debian-based rootfs kernel-panics on whyred. Use the
+    # postmarketOS/Alpine headless image instead.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
