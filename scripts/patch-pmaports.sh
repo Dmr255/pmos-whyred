@@ -111,6 +111,7 @@ if ! grep -Fq 'cp -a "$startdir/rootfs/."' "$APK"; then
 	awk '
 		/^package\(\) \{/ && !done {
 			print
+			print "\tmkdir -p \"$pkgdir\""
 			print "\tcp -a \"$startdir/rootfs/.\" \"$pkgdir/\""
 			print "\tmkdir -p \"$pkgdir/etc/systemd/system/multi-user.target.wants\" \\"
 			print "\t\t\"$pkgdir/etc/systemd/system/getty.target.wants\" \\"
