@@ -34,7 +34,7 @@ sudo chroot /tmp/debian env DEBIAN_FRONTEND=noninteractive apt-get update
 # Headless CLI only: no XFCE, no X fonts, no display/compositor stack.
 sudo chroot /tmp/debian env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   sudo openssh-server busybox-static kmod udev locales nano \
-  wpa_supplicant iw iproute2 isc-dhcp-client usbutils tmux procps psmisc iputils-ping
+  wpasupplicant iw iproute2 isc-dhcp-client usbutils tmux procps psmisc iputils-ping
 
 sudo chroot /tmp/debian bash -c 'useradd -u 10000 -m -s /bin/bash user; echo "user:147147" | chpasswd; usermod -aG sudo,audio,video,input user; echo "user ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/user; chmod 440 /etc/sudoers.d/user'
 sudo chroot /tmp/debian bash -c 'echo debian-whyred > /etc/hostname; echo "en_US.UTF-8 UTF-8" > /etc/locale.gen; locale-gen; update-locale LANG=en_US.UTF-8'

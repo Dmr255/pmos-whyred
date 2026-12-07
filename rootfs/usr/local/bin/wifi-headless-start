@@ -24,10 +24,17 @@ fi
 
 ip link set wlan0 up
 
-mkfifo /run/wpa_supplicant_wlan0 2>/dev/null
 mkdir -p /run/wpa_supplicant
+WPAS=""
 if command -v wpa_supplicant >/dev/null 2>&1; then
-	wpa_supplicant -B -i wlan0 -D nl80211 \
+	WPAS=wpa_supplicant
+elif [ -x /sbin/wpa_supplicant ]; then
+	WPAS=/sbin/wpa_supplicant
+elif [ -x /usr/sbin/wpa_supplicant ]; then
+	WPAS=/usr/sbin/wpa_supplicant
+fi
+if [ -n "$WPAS" ]; then
+	"$WPAS" -B -i wlan0 -D nl80211 \
 		-c /etc/wpa_supplicant/wpa_supplicant.conf \
 		-P /run/wpa_supplicant/wlan0.pid
 fi
