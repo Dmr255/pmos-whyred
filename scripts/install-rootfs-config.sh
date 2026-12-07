@@ -19,7 +19,7 @@ chmod 755 "$ROOTFS"/etc/init.d/* 2>/dev/null || true
 # ---------------------------------------------------------------------------
 mkdir -p "$ROOTFS/etc/systemd/system/multi-user.target.wants" \
          "$ROOTFS/etc/systemd/system/getty.target.wants"
-for u in headless-console.service headless-console-late.service wifi-headless.service usb-otg.service sxmo-keyboard.service headless-timezone.service chrony.service; do
+for u in headless-console.service headless-console-late.service wifi-headless.service usb-otg.service headless-timezone.service chrony.service; do
 	ln -sf "/etc/systemd/system/$u" "$ROOTFS/etc/systemd/system/multi-user.target.wants/$u"
 done
 ln -sf /lib/systemd/system/getty@.service \
@@ -29,7 +29,7 @@ ln -sf /lib/systemd/system/getty@.service \
 # OpenRC enablement (plain postmarketOS).
 # ---------------------------------------------------------------------------
 mkdir -p "$ROOTFS/etc/runlevels/default"
-for s in headless-console headless-console-late wifi-headless usb-otg sxmo-keyboard headless-timezone chronyd; do
+for s in headless-console headless-console-late wifi-headless usb-otg headless-timezone chronyd; do
 	ln -sf "/etc/init.d/$s" "$ROOTFS/etc/runlevels/default/$s"
 done
 

@@ -116,11 +116,11 @@ if ! grep -Fq 'cp -a "$startdir/rootfs/."' "$APK"; then
 			print "\tmkdir -p \"$pkgdir/etc/systemd/system/multi-user.target.wants\" \\"
 			print "\t\t\"$pkgdir/etc/systemd/system/getty.target.wants\" \\"
 			print "\t\t\"$pkgdir/etc/runlevels/default\""
-			print "\tfor u in headless-console.service headless-console-late.service wifi-headless.service usb-otg.service sxmo-keyboard.service headless-timezone.service chrony.service; do \\"
+			print "\tfor u in headless-console.service headless-console-late.service wifi-headless.service usb-otg.service headless-timezone.service chrony.service; do \\"
 			print "\t\tln -sf \"/etc/systemd/system/$u\" \"$pkgdir/etc/systemd/system/multi-user.target.wants/$u\"; \\"
 			print "\tdone"
 			print "\tln -sf /lib/systemd/system/getty@.service \"$pkgdir/etc/systemd/system/getty.target.wants/getty@tty1.service\""
-			print "\tfor s in headless-console headless-console-late wifi-headless usb-otg sxmo-keyboard headless-timezone chronyd; do \\"
+			print "\tfor s in headless-console headless-console-late wifi-headless usb-otg headless-timezone chronyd; do \\"
 			print "\t\tln -sf \"/etc/init.d/$s\" \"$pkgdir/etc/runlevels/default/$s\"; \\"
 			print "\tdone"
 			done=1
