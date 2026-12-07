@@ -63,7 +63,9 @@ jobs:
           # its existing sha512sums stay valid: no checksum regeneration here.
 
           pmbootstrap --as-root --details-to-stdout build --strict device-xiaomi-whyred || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
-          pmbootstrap --as-root --details-to-stdout build --strict linux-postmarketos-qcom-sdm660 || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
+          # --force is required: without it pmbootstrap reuses Nura's prebuilt
+          # kernel apk, which has neither our config nor the DTB alias.
+          pmbootstrap --as-root --details-to-stdout build --strict --force linux-postmarketos-qcom-sdm660 || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
 
           # No FDE: the console must be usable immediately after boot and the
           # rootfs must be mountable from recovery for debugging.
