@@ -59,8 +59,8 @@ jobs:
 
           pmbootstrap --as-root status
           pmbootstrap --as-root checksum device-xiaomi-whyred
-          # Kernel source= is unchanged (only package() gets the DTB alias), so
-          # its existing sha512sums stay valid: no checksum regeneration here.
+          # The kernel config changed, so its sha512sums must be regenerated.
+          pmbootstrap --as-root --details-to-stdout checksum linux-postmarketos-qcom-sdm660 || { tail -n 120 /work/pmos-work/log.txt; exit 1; }
 
           pmbootstrap --as-root --details-to-stdout build --strict device-xiaomi-whyred || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
           # --force is required: without it pmbootstrap reuses Nura's prebuilt
