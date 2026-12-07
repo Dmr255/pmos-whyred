@@ -1,0 +1,11 @@
+[Unit]
+Description=Re-apply framebuffer unblank after DRM/backlight are up
+After=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/headless-console-apply
+
+[Install]
+WantedBy=multi-user.target

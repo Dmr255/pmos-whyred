@@ -90,7 +90,17 @@ fi
 
 rm -rf "$DEV/rootfs"
 cp -a "$REPO/rootfs" "$DEV/rootfs"
-SRCS="$(cd "$DEV" && find rootfs -type f | sort | tr '\n' ' ')"
+
+# Modern pmOS builds the cmdline from /usr/lib/kernel-cmdline.d/*.conf, not
+# from deviceinfo_kernel_cmdline_append. devicepkg_package installs this file
+# automatically from the device aport source.
+cat > "$DEV/kernel-cmdline.conf" <<'EOF'
+console=tty1
+consoleblank=0
+fbcon=font:TER16x32
+fbcon=map:0
+EOF
+SRCS="$(cd "$DEV" && find rootfs -type f | sort | tr '\n' ' ') kernel-cmdline.conf"
 awk -v srcs="$SRCS" '
 	/^source="/ { in_source=1 }
 	in_source && !done && $0 == "\"" { print "\t" srcs; done=1 }
@@ -105,7 +115,7 @@ if ! grep -Fq 'cp -a "$startdir/rootfs/."' "$APK"; then
 			print "\tmkdir -p \"$pkgdir/etc/systemd/system/multi-user.target.wants\" \\"
 			print "\t\t\"$pkgdir/etc/systemd/system/getty.target.wants\" \\"
 			print "\t\t\"$pkgdir/etc/runlevels/default\""
-			print "\tfor u in headless-console.service wifi-headless.service usb-otg.service; do \\"
+			print "\tfor u in headless-console.service headless-console-late.service wifi-headless.service usb-otg.service; do \\"
 			print "\t\tln -sf \"/etc/systemd/system/$u\" \"$pkgdir/etc/systemd/system/multi-user.target.wants/$u\"; \\"
 			print "\tdone"
 			print "\tln -sf /lib/systemd/system/getty@.service \"$pkgdir/etc/systemd/system/getty.target.wants/getty@tty1.service\""
