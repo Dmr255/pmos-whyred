@@ -4,8 +4,14 @@ set -euxo pipefail
 cd "$GITHUB_WORKSPACE"
 
 sudo apt-get update -qq
-sudo apt-get install -y -qq debootstrap qemu-user-static binfmt-support e2fsprogs zip unzip python3
+sudo apt-get install -y -qq debootstrap binfmt-support e2fsprogs zip unzip python3
+# qemu-user-static is not installable on current ubuntu-latest images; take the
+# static aarch64 emulator straight from the multiarch image used for binfmt.
 docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
+QCID=$(docker create multiarch/qemu-user-static:latest)
+docker cp "$QCID:/usr/bin/qemu-aarch64-static" /tmp/qemu-aarch64-static
+docker rm "$QCID"
+test -s /tmp/qemu-aarch64-static
 
 gh release download pmos-whyred-202611290906 --repo Dmr255/pmos-whyred --pattern '*.zip' --dir /tmp
 mkdir -p /tmp/pmos /tmp/pmosroot
@@ -13,7 +19,7 @@ unzip -q /tmp/pmos-whyred.zip -d /tmp/pmos -x 'rootfs.tar.gz'
 unzip -p /tmp/pmos-whyred.zip rootfs.tar.gz | sudo tar -xz -C /tmp/pmosroot
 
 sudo debootstrap --foreign --arch=arm64 bookworm /tmp/debian http://deb.debian.org/debian
-sudo cp /usr/bin/qemu-aarch64-static /tmp/debian/usr/bin/
+sudo cp /tmp/qemu-aarch64-static /tmp/debian/usr/bin/
 printf '#!/bin/sh\nexit 101\n' | sudo tee /tmp/debian/usr/sbin/policy-rc.d >/dev/null
 sudo chmod 755 /tmp/debian/usr/sbin/policy-rc.d
 sudo chroot /tmp/debian /debootstrap/debootstrap --second-stage
