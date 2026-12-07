@@ -58,7 +58,7 @@ jobs:
 
           pmbootstrap --as-root status
           pmbootstrap --as-root checksum device-xiaomi-whyred
-          pmbootstrap --as-root checksum linux-postmarketos-qcom-sdm660
+          # Kernel source= is unchanged (only package() gets the DTB alias).
           pmbootstrap --as-root --details-to-stdout build --strict device-xiaomi-whyred || { tail -n 120 /work/pmos-work/log.txt; exit 1; }
           pmbootstrap --as-root --details-to-stdout build --strict linux-postmarketos-qcom-sdm660 || { tail -n 120 /work/pmos-work/log.txt; exit 1; }
 

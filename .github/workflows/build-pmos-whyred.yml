@@ -59,7 +59,8 @@ jobs:
 
           pmbootstrap --as-root status
           pmbootstrap --as-root checksum device-xiaomi-whyred
-          pmbootstrap --as-root checksum linux-postmarketos-qcom-sdm660
+          # Kernel source= is unchanged (only package() gets the DTB alias), so
+          # its existing sha512sums stay valid: no checksum regeneration here.
 
           pmbootstrap --as-root --details-to-stdout build --strict device-xiaomi-whyred || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
           pmbootstrap --as-root --details-to-stdout build --strict linux-postmarketos-qcom-sdm660 || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
