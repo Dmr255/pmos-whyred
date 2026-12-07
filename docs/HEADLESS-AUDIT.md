@@ -26,7 +26,7 @@
 | File | Purpose |
 |---|---|
 | `.github/workflows/build-pmos-whyred.yml` | Manual CLI pipeline: free disk, pmbootstrap in Alpine runner, `ui=none`, local `device-*`/`linux-*` aport overlays copied into pmaports, forced device+kernel rebuild, recovery-zip output, `upload-artifact@v4` for zip/`boot.img`/`.apk`s. |
-| `.github/workflows/build-pmos-whyred-sxmo.yml` | Same pipeline with `ui=sxmo` (Sway — lightest pmOS GUI), keeping the tty1/TER16x32 console fallback. Manual trigger only. |
+| `.github/workflows/build-pmos-whyred-sxmo.yml` | Same pipeline with `ui=sxmo-de-sway` (Sway — lightest pmOS GUI), keeping the tty1/TER16x32 console fallback. Manual trigger only. |
 | `.github/workflows/build.yml` | Recovery-zip pipeline converted to headless (`ui=none`), disk cleanup, no KWin/font/firefox packages, shared patch scripts. |
 | `.github/workflows/debian.yml` | Push + dispatch, disk cleanup, artifact upload for the headless Debian zip. |
 | `scripts/patch-pmaports.sh` | CI-only text patcher: kernel config snippet, deviceinfo cmdline/zram, device APKBUILD headless deps + ships init scripts, kernel APKBUILD installs the panel DTB under the base name boot-deploy looks for. Skips downstream-only symbols. |

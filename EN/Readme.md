@@ -10,7 +10,7 @@ framebuffer console on `tty1` and `consoleblank=0`:
 | Image | Base | Console | Status |
 |-------|------|---------|--------|
 | **Nura / postmarketOS** | Alpine + pmOS kernel `7.2.15-sdm660` | fbcon `tty1`, TER16x32 | Headless; Wi-Fi + OTG services enabled |
-| **Nura / postmarketOS + SXMO** | Alpine + pmOS kernel, `ui=sxmo` | Sway-based SXMO + console fallback | Lightweight GUI variant (separate manual workflow) |
+| **Nura / postmarketOS + SXMO** | Alpine + pmOS kernel, `ui=sxmo-de-sway` | Sway-based SXMO + console fallback | Lightweight GUI variant (separate manual workflow) |
 | **Debian headless** | Debian bookworm arm64 + pmOS kernel | fbcon `tty1`, agetty autologin | **Unsupported — still kernel-panics on device; workflow disabled** |
 
 See [HEADLESS-AUDIT.md](../docs/HEADLESS-AUDIT.md) for the full root-cause list

@@ -62,9 +62,9 @@ jobs:
           export XDG_CONFIG_HOME=/work/.config
           mkdir -p /work/.config /work/pmos-work /work/artifacts
           printf '9\n' > /work/pmos-work/version
-          # sxmo = Sway-based UI, the lightest GUI in pmOS. No phosh/plasma/xorg.
-          # The tty1 framebuffer console + TER16x32 stays as a fallback.
-          printf '[pmbootstrap]\nwork = /work/pmos-work\naports = /work/pmaports\ndevice = xiaomi-whyred\nui = sxmo\nuser = user\n' > /work/.config/pmbootstrap_v3.cfg
+          # Current pmaports has no umbrella "sxmo" UI; the lightest SXMO
+          # variant is "sxmo-de-sway" (Sway). tty1/TER16x32 stays as fallback.
+          printf '[pmbootstrap]\nwork = /work/pmos-work\naports = /work/pmaports\ndevice = xiaomi-whyred\nui = sxmo-de-sway\nuser = user\n' > /work/.config/pmbootstrap_v3.cfg
 
           git clone --depth=1 https://gitlab.nura.eco/nura/pmaports.git /work/pmaports
 
