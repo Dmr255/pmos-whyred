@@ -1,0 +1,7 @@
+pmOS whyred - headless CLI (tty1)
+Login: user   Password: 147147
+
+No GUI installed. This console uses the kernel framebuffer with TER16x32 font.
+Wi-Fi:  wpa_cli -i wlan0 add_network / set_network / enable_network
+USB:    OTG host mode is negotiated by the Type-C/ID pin; see /usr/local/bin/usb-otg-host
+Escape hatch: ssh user@<device-ip>  (USB RNDIS/ECM also available)

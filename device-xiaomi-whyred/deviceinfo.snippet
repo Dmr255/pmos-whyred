@@ -1,0 +1,4 @@
+# Keep tty1 alive and readable on the 1080x2160 panel; no GUI compositor is
+# running to unblank the framebuffer, so consoleblank must be zero.
+deviceinfo_kernel_cmdline_append="console=tty1 consoleblank=0 fbcon=font:TER16x32"
+deviceinfo_zram_swap_pct="60"

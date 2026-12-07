@@ -1,0 +1,47 @@
+#!/bin/sh
+# Headless WCNSS / ath10k Wi-Fi bring-up for wlan0.
+# No GUI applet is involved: wpa_supplicant runs as a daemon and DHCP is done
+# by dhcpcd (fallback: udhcpc).
+set +e
+
+for m in cfg80211 mac80211 qcom_wcnss_pil qcom_wcnss_ctrl \
+         qcom_q6v5_wcss power_sequencing_qcom_wcn ath10k ath10k_snoc; do
+	modprobe "$m" 2>/dev/null
+done
+
+# Wait for the WCNSS/ath10k firmware loader to register the netdev.
+i=0
+while [ "$i" -lt 40 ]; do
+	ip link show wlan0 >/dev/null 2>&1 && break
+	i=$((i + 1))
+	sleep 0.5
+done
+
+if ! ip link show wlan0 >/dev/null 2>&1; then
+	echo "wifi-headless: wlan0 not present (check WCNSS firmware / DT node)" >&2
+	exit 0
+fi
+
+ip link set wlan0 up
+
+mkfifo /run/wpa_supplicant_wlan0 2>/dev/null
+mkdir -p /run/wpa_supplicant
+if command -v wpa_supplicant >/dev/null 2>&1; then
+	wpa_supplicant -B -i wlan0 -D nl80211 \
+		-c /etc/wpa_supplicant/wpa_supplicant.conf \
+		-P /run/wpa_supplicant/wlan0.pid
+fi
+
+if command -v dhcpcd >/dev/null 2>&1; then
+	dhcpcd wlan0
+elif command -v dhclient >/dev/null 2>&1; then
+	dhclient wlan0
+elif command -v udhcpc >/dev/null 2>&1; then
+	if [ -x /usr/share/udhcpc/default.script ]; then
+		udhcpc -i wlan0 -n -q -s /usr/share/udhcpc/default.script
+	else
+		udhcpc -i wlan0 -n -q
+	fi
+fi
+
+exit 0

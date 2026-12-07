@@ -1,0 +1,29 @@
+#!/bin/sh
+# Best-effort USB dual-role helper.
+#
+# IMPORTANT: this does not replace the DTS requirement. The SDM660 dwc3 node
+# must have dr_mode = "otg" and a vbus-supply / otg-vbus boost regulator. The
+# kernel config (CONFIG_USB_DWC3_DUAL_ROLE, EXTCON_USB_GPIO, TYPEC_QCOM_PMIC)
+# is patched in CI; this helper only makes sure nothing pins the controller to
+# peripheral mode at runtime.
+
+set +e
+
+# Release any configfs gadget bound to a UDC. postmarketOS's default USB
+# gadget service binds one at boot, which prevents switching to host mode when
+# an OTG adapter is inserted.
+for f in /sys/kernel/config/usb_gadget/*/UDC; do
+	[ -w "$f" ] || continue
+	printf '\n' > "$f" 2>/dev/null
+done
+
+# Ask Type-C / usb-role-switch class devices for host role when writable.
+for f in /sys/class/typec/*/data_role \
+         /sys/class/typec/*/port*/data_role \
+         /sys/class/usb_role/*/role; do
+	if [ -w "$f" ] && grep -qi 'device' "$f" 2>/dev/null; then
+		printf 'host\n' > "$f" 2>/dev/null
+	fi
+done
+
+exit 0

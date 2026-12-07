@@ -1,0 +1,94 @@
+name: Build headless CLI pmOS whyred
+
+# Every push builds a terminal-only image. Nothing is compiled locally.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /usr/local/share/powershell /usr/share/swift \
+                      /usr/lib/jvm /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force || true
+          df -h /
+          free -h
+
+      - name: Build kernel, device package and headless images
+        run: |
+          docker run --privileged --rm -i \
+            -e DTB_VARIANT=tianma \
+            -v "$PWD:/work" -w /work alpine:latest sh -s <<'EOS'
+          set -ex
+
+          apk add --no-cache bash git python3 py3-pip kpartx openssl util-linux
+
+          # pmbootstrap itself is small; the kernel source is fetched and
+          # compiled only inside this runner container.
+          git clone --depth=1 https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git /work/pmbootstrap
+          ln -s /work/pmbootstrap/pmbootstrap.py /usr/local/bin/pmbootstrap
+
+          export XDG_CONFIG_HOME=/work/.config
+          mkdir -p /work/.config /work/pmos-work /work/artifacts
+          printf '9\n' > /work/pmos-work/version
+          # ui=none => zero GUI: no phosh/sxmo/plasma/weston/xorg/lightdm.
+          printf '[pmbootstrap]\nwork = /work/pmos-work\naports = /work/pmaports\ndevice = xiaomi-whyred\nui = none\nuser = user\n' > /work/.config/pmbootstrap_v3.cfg
+
+          git clone --depth=1 https://gitlab.nura.eco/nura/pmaports.git /work/pmaports
+
+          # Link the local device-* and linux-* aport folders from this repo
+          # into pmaports. They contain only snippets/patch data, never a
+          # kernel source tree.
+          mkdir -p /work/pmaports/device/testing/device-xiaomi-whyred \
+                   /work/pmaports/device/testing/linux-postmarketos-qcom-sdm660
+          cp -a /work/device-xiaomi-whyred/. /work/pmaports/device/testing/device-xiaomi-whyred/
+          cp -a /work/linux-postmarketos-qcom-sdm660/. /work/pmaports/device/testing/linux-postmarketos-qcom-sdm660/
+
+          bash /work/scripts/patch-pmaports.sh /work/pmaports
+
+          pmbootstrap --as-root status
+          pmbootstrap --as-root checksum device-xiaomi-whyred
+          pmbootstrap --as-root checksum linux-postmarketos-qcom-sdm660
+
+          pmbootstrap --as-root --details-to-stdout build --strict device-xiaomi-whyred || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
+          pmbootstrap --as-root --details-to-stdout build --strict linux-postmarketos-qcom-sdm660 || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
+
+          # No FDE: the console must be usable immediately after boot and the
+          # rootfs must be mountable from recovery for debugging.
+          pmbootstrap --as-root --details-to-stdout install --no-fde \
+            --password 147147 --no-firewall \
+            --add wpa_supplicant --add iw --add iproute2 --add dhcpcd \
+            --add usbutils --add tmux --add nano --add openssh --add kmod \
+            --add busybox-extras || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
+
+          # Redundant safety net: also write the files directly into the
+          # built rootfs (they are already shipped by the device package).
+          bash /work/scripts/install-rootfs-config.sh /work/pmos-work/chroot_rootfs_xiaomi-whyred
+
+          pmbootstrap --as-root export
+
+          find /work -maxdepth 8 -name 'boot.img' -exec cp -f {} /work/artifacts/ \; 2>/dev/null || true
+          find /work -maxdepth 8 -name 'rootfs.img' -exec cp -f {} /work/artifacts/ \; 2>/dev/null || true
+          find /work/pmos-work -name '*.apk' \( -name 'device-xiaomi-whyred-*' -o -name '*sdm660*.apk' \) -exec cp -f {} /work/artifacts/ \; 2>/dev/null || true
+          ls -lh /work/artifacts
+          df -h /
+          EOS
+
+      - name: Upload boot.img, rootfs.img and built apks
+        uses: actions/upload-artifact@v4
+        with:
+          name: pmos-whyred-headless
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30

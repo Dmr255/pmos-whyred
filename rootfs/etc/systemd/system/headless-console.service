@@ -1,0 +1,13 @@
+[Unit]
+Description=Unblank framebuffer console and force backlight on (headless CLI)
+DefaultDependencies=no
+After=systemd-modules-load.service
+Before=getty@tty1.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/headless-console-apply
+
+[Install]
+WantedBy=multi-user.target

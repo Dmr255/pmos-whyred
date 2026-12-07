@@ -1,0 +1,30 @@
+#!/bin/sh
+# Force the framebuffer console to stay visible. Needed on Qualcomm mdss_fb /
+# drm-msm fbdev: with no compositor the fb can stay blank and the panel stays
+# dark even though agetty is running on tty1.
+set +e
+
+for f in /sys/class/graphics/fb0/blank /sys/class/graphics/fb1/blank \
+         /sys/class/graphics/fbcon/blank; do
+	[ -w "$f" ] && printf '0\n' > "$f" 2>/dev/null
+done
+
+# Mainline sdm660 uses /sys/class/backlight/*; downstream mdss_fb uses
+# /sys/class/leds/lcd-backlight/brightness. Cover both.
+for f in /sys/class/leds/lcd-backlight/brightness \
+         /sys/class/leds/lcd-backlight/max_brightness \
+         /sys/class/backlight/*/brightness; do
+	[ -e "$f" ] || continue
+	max=255
+	case "$f" in
+		*/max_brightness) read -r max < "$f" 2>/dev/null || max=255 ;;
+		*/brightness)
+			d="${f%/brightness}/max_brightness"
+			[ -r "$d" ] && read -r max < "$d" 2>/dev/null
+			;;
+	esac
+	[ -n "$max" ] || max=255
+	printf '%s\n' "$max" > "$f" 2>/dev/null
+done
+
+exit 0

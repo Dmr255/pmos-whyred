@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep USB controller in dual-role/OTG mode
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/usb-otg-host
+
+[Install]
+WantedBy=multi-user.target

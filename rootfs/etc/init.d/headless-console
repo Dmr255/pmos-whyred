@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+description="Unblank framebuffer console and force backlight on (headless CLI)"
+
+depend()
+{
+	after sysfs
+}
+
+start()
+{
+	/usr/local/bin/headless-console-apply
+}
+
+stop()
+{
+	:
+}

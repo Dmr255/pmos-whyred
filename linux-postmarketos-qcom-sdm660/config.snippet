@@ -1,0 +1,51 @@
+# Headless CLI / readable framebuffer console
+# Whyred is 1080x2160: the default 8x16 font is unreadably small. fbcon with
+# TER16x32 makes the on-device tty1 console usable without any GUI stack.
+CONFIG_FRAMEBUFFER_CONSOLE=y
+CONFIG_FRAMEBUFFER_CONSOLE_DETECT_PRIMARY=y
+CONFIG_FONTS=y
+@CONFIG_FONT_TER16x32=y
+CONFIG_VT=y
+CONFIG_VT_CONSOLE=y
+CONFIG_DRM_FBDEV_EMULATION=y
+CONFIG_DRM_MSM_KMS_FBDEV=y
+
+# Wi-Fi: mainline SDM636 uses WCNSS + ath10k (SNOC), not downstream Prima.
+# cfg80211/mac80211 are promoted to built-in so wlan0 exists even if modules
+# are not yet present in the early rootfs.
+CONFIG_WLAN=y
+CONFIG_CFG80211=y
+CONFIG_MAC80211=y
+CONFIG_ATH10K=m
+CONFIG_ATH10K_SNOC=m
+CONFIG_QCOM_WCNSS_PIL=m
+CONFIG_QCOM_WCNSS_CTRL=m
+CONFIG_QCOM_Q6V5_WCSS=m
+CONFIG_POWER_SEQUENCING_QCOM_WCN=y
+# Downstream-only candidates: harmless SKIP on this mainline kernel.
+CONFIG_WCNSS_CORE=y
+CONFIG_CNSS=y
+CONFIG_PRIMA_WLAN=y
+
+# USB host + dual-role/OTG. Most of these are already =y upstream; forcing
+# them keeps the config stable across pmaports updates.
+CONFIG_USB_OTG=y
+CONFIG_USB_DWC3=y
+CONFIG_USB_DWC3_QCOM=y
+CONFIG_USB_DWC3_DUAL_ROLE=y
+CONFIG_USB_XHCI_HCD=y
+CONFIG_USB_EHCI_HCD=y
+CONFIG_EXTCON=y
+CONFIG_EXTCON_USB_GPIO=y
+CONFIG_USB_ROLE_SWITCH=y
+CONFIG_TYPEC_QCOM_PMIC=y
+CONFIG_USB_STORAGE=y
+CONFIG_USB_HID=y
+CONFIG_USB_ACM=y
+CONFIG_USB_SERIAL=y
+CONFIG_USB_NET_DRIVERS=y
+CONFIG_USB_NET_RNDIS_HOST=y
+CONFIG_USB_NET_CDCETHER=y
+CONFIG_U_SERIAL_CONSOLE=y
+CONFIG_REGULATOR_QCOM_USB_VBUS=y
+CONFIG_PHY_QCOM_QMP_USB=y

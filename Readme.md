@@ -1,114 +1,89 @@
-# Whyred Linux
+# Whyred Linux — headless CLI
 
-Linux untuk **Xiaomi Redmi Note 5** (`xiaomi-whyred`, Snapdragon 636 / `sdm660`),
-di-flash dari **OrangeFox recovery**.
+Linux **terminal-only** untuk **Xiaomi Redmi Note 5 / 5 Pro** (`xiaomi-whyred`,
+Snapdragon 636 / `sdm660`), di-flash dari **OrangeFox recovery**.
+Tanpa GUI, tanpa compositor, tanpa lockout: `tty1` langsung tampil di layar
+dengan font kernel TER16x32.
 
-Dokumentasi tersedia dalam dua bahasa / Documentation is available in two languages:
-
-| Bahasa | Folder |
-|--------|--------|
-| English | [EN/](EN/Readme.md) |
-| Indonesia | [ID/](ID/Readme.md) |
+Dokumentasi: [EN/](EN/Readme.md) · [ID/](ID/Readme.md) ·
+[audit & patch](docs/HEADLESS-AUDIT.md) · [arsip sesi](docs/session-log.md).
 
 ---
 
 ## Apa repo ini?
 
-Repo ini adalah **pusat build + dokumentasi** untuk menjalankan Linux asli di
-Redmi Note 5 (whyred). Isinya bukan ROM Android, melainkan:
+Ini **bukan** ROM Android dan **bukan** pmaports. Repo ini hanya berisi
+pipeline build + dokumentasi. Definisi device ada di
+`gitlab.nura.eco/nura/pmaports` dan di-patch **di runner GitHub Actions** oleh
+`scripts/patch-pmaports.sh` — tidak ada kernel source yang di-clone/disimpan
+lokal.
 
-1. **Pipeline CI/CD** (GitHub Actions) yang membangun image Linux siap-flash:
-   - **Nura / postmarketOS** — Alpine + kernel pmOS `7.2.15-sdm660`, UI mobile
-     Plasma Mobile (Wayland). Dibangun dengan `pmbootstrap`.
-   - **Debian XFCE** — Debian bookworm arm64 + desktop XFCE4, memakai kernel,
-     modul, dan firmware dari pmOS. Dibangun dengan `debootstrap`.
-2. **Skrip build** (`debian-build.sh`) dan definisi workflow.
-3. **Dokumentasi** teknis lengkap (arsitektur build, alur boot, riwayat bug)
-   dalam bahasa Indonesia (`ID/`) dan Inggris (`EN/`), plus arsip sesi
-   pengembangan (`docs/session-log.md`).
+Dua image yang dihasilkan, keduanya headless:
 
-Semua hasil build dipublikasikan sebagai **GitHub Releases** berupa ZIP yang
-bisa langsung di-flash dari recovery — tanpa perlu fastboot/PC.
+| Image | Basis | Tampilan |
+|---|---|---|
+| **Nura / postmarketOS** | Alpine + kernel pmOS `7.2.15-sdm660` (`ui=none`) | Framebuffer console `tty1` + TER16x32 |
+| **Debian headless** | Debian bookworm arm64 + kernel pmOS | Framebuffer console `tty1` + agetty |
+
+Keduanya: Wi-Fi `wlan0` (WCNSS/ath10k), USB host + dual-role OTG, SSH sebagai
+escape hatch, login `user` / `147147`.
 
 ---
 
-## Cara pakai repo ini
+## Build (cloud only)
 
-### A. Sebagai pengguna — mau install Linux di whyred
-
-1. Buka tab [**Releases**](https://github.com/Dmr255/pmos-whyred/releases).
-2. Pilih image:
-   - `pmos-whyred-*` → Nura/postmarketOS + Plasma Mobile.
-   - `debian-whyred-v*` → Debian XFCE.
-3. Unduh ZIP terbaru.
-4. Boot HP ke **OrangeFox recovery**.
-5. Flash ZIP-nya, lalu reboot.
-6. Login: user `user`, password `147147` (sudo NOPASSWD).
-
-> Installer Debian v8+ menulis rootfs ke partisi **`system`**, jadi data
-> internal (`/data`) **tidak** terhapus. Tetap backup dulu untuk aman.
-
-### B. Sebagai builder — mau bikin image sendiri
-
-Repo ini memakai **GitHub Actions** dengan trigger manual
-(`workflow_dispatch`). Tidak perlu build di HP.
-
-1. Fork repo ini (atau pakai repo `Dmr255/pmos-whyred` jika punya akses).
-2. Buka tab **Actions**.
-3. Pilih workflow:
-   - **Build Nura (pmOS) whyred** → isi `ui`, `channel`, `dtb_variant`,
-     `marker`, lalu *Run workflow*.
-   - **Build Debian XFCE whyred** → isi `build_no`, lalu *Run workflow*.
-4. Tunggu job selesai (bisa ~20–60 menit).
-5. Hasilnya otomatis dibuat sebagai **Release** baru; unduh ZIP dari sana.
-
-Detail tiap langkah build ada di [EN/Project.md](EN/Project.md) atau
-[ID/Project.md](ID/Project.md).
-
-### C. Sebagai kontributor — mau ubah build
-
-- Ubah `.github/workflows/build.yml` untuk image pmOS/Plasma Mobile.
-- Ubah `.github/workflows/debian.yml` + `debian-build.sh` untuk image Debian.
-- Commit & push ke `main`; workflow hanya jalan saat dipicu manual, jadi
-  perubahan tidak otomatis mem-build sampai kamu menekan *Run workflow*.
-- Update dokumentasi di `EN/` dan `ID/` bila mengubah perilaku build.
+- `git push` ke `main` → otomatis jalankan
+  **Build headless CLI pmOS whyred** (artifact: `boot.img`, `rootfs.img`, `.apk`)
+  dan **Build headless Debian CLI whyred** (artifact: ZIP recovery).
+- `workflow_dispatch` → build manual (zip OrangeFox untuk pmOS via
+  `build.yml`, Debian via `debian.yml`).
+- Semua runner melakukan `rm -rf /usr/share/dotnet /usr/local/lib/android
+  /opt/ghc` sebelum `pmbootstrap` agar kernel build tidak kehabisan disk.
+- **Dilarang** build lokal: tidak ada `pmbootstrap build/install` di perangkat,
+  tidak ada kernel tree lokal.
 
 ---
 
 ## Struktur
 
 ```
-Whyred_linux/
-├── Readme.md                        # indeks ini
-├── EN/                              # English docs
-│   ├── Readme.md
-│   └── Project.md
-├── ID/                              # Dokumentasi Indonesia
-│   ├── Readme.md
-│   └── Project.md
-├── debian-build.sh                  # skrip build Debian XFCE
+├── Readme.md
+├── EN/, ID/                         # dokumentasi
+├── debian-build.sh                  # debootstrap headless + repack boot.img
+├── device-xiaomi-whyred/            # deviceinfo.snippet (cmdline, DTB, zram)
+├── linux-postmarketos-qcom-sdm660/  # config.snippet (fbcon, Wi-Fi, USB)
+├── rootfs/                          # init scripts + systemd/OpenRC units
+├── scripts/
+│   ├── patch-pmaports.sh            # patch config/APKBUILD di runner
+│   └── install-rootfs-config.sh     # inject service ke rootfs
 ├── .github/workflows/
-│   ├── build.yml                    # Nura/pmOS (Plasma Mobile)
-│   └── debian.yml                   # Debian XFCE
+│   ├── build-pmos-whyred.yml        # push + dispatch, upload-artifact@v4
+│   ├── build.yml                    # recovery zip headless (manual)
+│   └── debian.yml                   # Debian headless (push + dispatch)
 └── docs/
-    └── session-log.md               # arsip sesi (token di-redact)
+    ├── HEADLESS-AUDIT.md            # audit, root cause, checklist
+    └── session-log.md               # arsip sesi lama (token di-redact)
 ```
 
 ---
 
-## Ringkasan image
+## Verifikasi cepat setelah flash
 
-| Image | Basis | UI | Status |
-|-------|-------|----|--------|
-| **Nura / postmarketOS** | Alpine + kernel pmOS `7.2.15-sdm660` | Plasma Mobile (Wayland) | Boot, UI jalan; rendering font masih diselidiki |
-| **Debian XFCE** | Debian bookworm arm64 + kernel pmOS | XFCE4 | Installer beres sampai v8, verifikasi boot berjalan |
+```sh
+cat /sys/class/graphics/fb0/blank
+ps aux | grep '[a]getty'
+ip link show wlan0 && iw dev
+lsusb
+dmesg | grep -iE 'fbcon|wcnss|ath10k|dwc3'
+rc-status -a 2>/dev/null || systemctl status headless-console wifi-headless usb-otg
+```
 
-Kredensial bawaan / Default credentials: `user` / `147147`.
+Detail lengkap ada di [docs/HEADLESS-AUDIT.md](docs/HEADLESS-AUDIT.md).
 
 ---
 
 ## Keamanan
 
-Token GitHub yang sempat terekspos saat pengembangan sudah di-redact dari arsip
-log. **Rotasi token apa pun yang pernah muncul di log.** CI hanya memakai
+Token GitHub yang pernah terekspos di arsip log sudah di-redact. **Rotasi
+token apa pun yang pernah muncul di log.** CI hanya memakai
 `${{ secrets.GITHUB_TOKEN }}`.

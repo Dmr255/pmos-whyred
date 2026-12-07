@@ -3,12 +3,17 @@
 Linux for the **Xiaomi Redmi Note 5** (`xiaomi-whyred`, Snapdragon 636 / `sdm660`).
 
 This repo holds the build pipelines and documentation used to boot real Linux on
-whyred from **OrangeFox recovery**. Two deliverables are built here:
+whyred from **OrangeFox recovery**. As of the headless conversion both images are
+**terminal-only (`ui=none`)** — no GUI compositor, with a large TER16x32 kernel
+framebuffer console on `tty1` and `consoleblank=0`:
 
-| Image | Base | UI | Status |
-|-------|------|----|--------|
-| **Nura / postmarketOS** | Alpine + pmOS kernel `7.2.15-sdm660` | Plasma Mobile (Wayland) | Boots, UI working; font rendering under investigation |
-| **Debian XFCE** | Debian bookworm arm64 + pmOS kernel | XFCE4 | Installer fixed through v8, boot verification in progress |
+| Image | Base | Console | Status |
+|-------|------|---------|--------|
+| **Nura / postmarketOS** | Alpine + pmOS kernel `7.2.15-sdm660` | fbcon `tty1`, TER16x32 | Headless; Wi-Fi + OTG services enabled |
+| **Debian headless** | Debian bookworm arm64 + pmOS kernel | fbcon `tty1`, agetty autologin | Headless; initramfs `exec` bug fixed |
+
+See [HEADLESS-AUDIT.md](../docs/HEADLESS-AUDIT.md) for the full root-cause list
+and the post-flash verification checklist.
 
 ---
 
@@ -57,8 +62,18 @@ Whyred_linux/
 
 ## Building
 
-Both pipelines are GitHub Actions and are triggered manually
-(`workflow_dispatch`).
+All builds are GitHub Actions only — no local compilation and no local kernel
+tree. Pushing to `main` triggers the artifact workflows;
+`workflow_dispatch` triggers the manual OrangeFox recovery-zip publisher.
+
+| Workflow | Trigger | Output |
+|---|---|---|
+| `build-pmos-whyred.yml` | push + dispatch | `boot.img`, `rootfs.img`, device/kernel `.apk` via `upload-artifact@v4` |
+| `build.yml` | dispatch | headless pmOS recovery ZIP + Release |
+| `debian.yml` | push + dispatch | headless Debian recovery ZIP + artifact |
+
+Each job first frees runner disk (`/usr/share/dotnet`, `/usr/local/lib/android`,
+`/opt/ghc`) before pmbootstrap touches the kernel.
 
 ### Nura / postmarketOS (Plasma Mobile)
 
@@ -147,9 +162,10 @@ debugging.
 
 ## Known issues
 
-- **Font rendering on the pmOS/Plasma Mobile image** — fonts installed (`font-noto`,
-  `ttf-dejavu`) and an `fc-cache` boot service exists, but the user reports text
-  still does not render. Not yet root-caused.
+- ~~**Font rendering on the pmOS/Plasma Mobile image**~~ — resolved by removing
+  the GUI stack entirely. The old symptom was mostly the kernel's 8x16 `fbcon`
+  font on a 1080x2160 panel; the new images force `CONFIG_FONTS=y` +
+  `CONFIG_FONT_TER16x32=y` and `fbcon=font:TER16x32`.
 - **Debian boot** — the installer succeeds since v8; boot verification on real
   hardware is the remaining step. Earlier failures: missing musl interpreter,
   `userdata is mounted`, and pmOS `kpartx`/`dm-mod` sub-partition assumptions.

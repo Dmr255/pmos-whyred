@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+description="Keep USB controller in dual-role/OTG mode (no permanent gadget bind)"
+
+depend()
+{
+	after sysfs
+}
+
+start()
+{
+	/usr/local/bin/usb-otg-host
+}
+
+stop()
+{
+	:
+}

@@ -1,0 +1,19 @@
+#!/sbin/openrc-run
+description="Headless Wi-Fi on wlan0 (wpa_supplicant + DHCP)"
+
+depend()
+{
+	after sysfs
+	use net
+}
+
+start()
+{
+	/usr/local/bin/wifi-headless-start
+}
+
+stop()
+{
+	pkill -x wpa_supplicant 2>/dev/null || true
+	pkill -x dhcpcd 2>/dev/null || true
+}

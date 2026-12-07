@@ -1,0 +1,13 @@
+[Unit]
+Description=Headless Wi-Fi on wlan0 (wpa_supplicant + DHCP)
+After=network.target
+Wants=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/wifi-headless-start
+ExecStop=/usr/bin/pkill -x wpa_supplicant
+
+[Install]
+WantedBy=multi-user.target
