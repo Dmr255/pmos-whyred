@@ -3,6 +3,16 @@
 # DTB(s) that boot-deploy is about to append, flipping dwc3 from peripheral to
 # otg. Requires the `dtc` package in the rootfs.
 set +e
+
+# Nura's prebuilt kernel ships sdm636-xiaomi-whyred-<panel>.dtb, while
+# deviceinfo_dtb asks for the base name. Create the alias first.
+if [ ! -e /boot/dtbs/qcom/sdm636-xiaomi-whyred.dtb ]; then
+	for src in /boot/dtbs/qcom/sdm636-xiaomi-whyred-tianma.dtb \
+	           /boot/dtbs/qcom/sdm636-xiaomi-whyred-shenchao.dtb; do
+		[ -f "$src" ] && cp "$src" /boot/dtbs/qcom/sdm636-xiaomi-whyred.dtb && break
+	done
+fi
+
 command -v dtc >/dev/null 2>&1 || exit 0
 
 for dtb in /boot/dtbs/qcom/sdm636-xiaomi-whyred*.dtb; do
