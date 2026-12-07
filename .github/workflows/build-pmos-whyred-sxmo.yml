@@ -66,6 +66,7 @@ jobs:
           # Recovery-zip output avoids pmbootstrap's loop0p2 partition scan,
           # which is unreliable inside the privileged Actions container.
           pmbootstrap --as-root --details-to-stdout install --android-recovery-zip \
+            --recovery-install-partition userdata \
             --password 147147 \
             --add wpa_supplicant --add iw --add iproute2 --add dhcpcd \
             --add usbutils --add tmux --add nano --add openssh --add kmod \
