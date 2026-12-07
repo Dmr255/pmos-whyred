@@ -1,0 +1,15 @@
+#!/bin/sh
+# Force a sane timezone and make sure chrony is running once networking is up.
+set +e
+
+mkdir -p /etc
+printf 'Asia/Jakarta\n' > /etc/timezone
+ln -sf /usr/share/zoneinfo/Asia/Jakarta /etc/localtime
+
+if command -v rc-service >/dev/null 2>&1; then
+	rc-service chronyd restart >/dev/null 2>&1 || true
+elif command -v systemctl >/dev/null 2>&1; then
+	systemctl restart chrony.service >/dev/null 2>&1 || true
+fi
+
+exit 0

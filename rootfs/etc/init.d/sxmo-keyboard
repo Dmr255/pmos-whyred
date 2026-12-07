@@ -1,0 +1,18 @@
+#!/sbin/openrc-run
+description="Auto-start SXMO on-screen keyboard"
+
+depend()
+{
+	after tinydm seatd
+}
+
+start()
+{
+	/usr/bin/sxmo-keyboard-start
+}
+
+stop()
+{
+	pkill -f wvkbd 2>/dev/null || true
+	pkill -f svkbd 2>/dev/null || true
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Set Asia/Jakarta timezone and restart chrony
+After=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/headless-timezone-apply
+
+[Install]
+WantedBy=multi-user.target
