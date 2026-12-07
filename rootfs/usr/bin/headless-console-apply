@@ -5,6 +5,11 @@
 # this script first runs, so retry briefly.
 set +e
 
+# Load a large userspace font when the kernel was built without CONFIG_FONTS.
+if command -v setfont >/dev/null 2>&1; then
+	setfont TER16x32 >/dev/null 2>&1 || setfont Lat2-Terminus16 >/dev/null 2>&1 || true
+fi
+
 i=0
 while [ "$i" -lt 15 ]; do
 	done_fb=1

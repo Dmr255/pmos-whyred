@@ -85,7 +85,7 @@ done < "$REPO/device-xiaomi-whyred/deviceinfo.snippet"
 # generated rootfs image (not just in the build chroot).
 # ---------------------------------------------------------------------------
 if ! grep -q 'wpa_supplicant' "$APK"; then
-	sed -i '/^sha512sums=/i depends="$depends wpa_supplicant iw iproute2 dhcpcd usbutils tmux nano openssh kmod"' "$APK"
+	sed -i '/^sha512sums=/i depends="$depends wpa_supplicant iw iproute2 dhcpcd usbutils tmux nano openssh kmod dtc kbd terminus-font"' "$APK"
 fi
 
 rm -rf "$DEV/rootfs"
