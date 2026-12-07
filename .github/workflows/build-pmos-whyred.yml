@@ -2,8 +2,6 @@ name: Build headless CLI pmOS whyred
 
 # Every push builds a terminal-only image. Nothing is compiled locally.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 jobs:

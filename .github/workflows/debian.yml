@@ -1,8 +1,6 @@
 name: Build headless Debian CLI whyred
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       build_no:
