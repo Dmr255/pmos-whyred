@@ -23,6 +23,7 @@ Dua image yang dihasilkan, keduanya headless:
 | Image | Basis | Tampilan |
 |---|---|---|
 | **Nura / postmarketOS** | Alpine + kernel pmOS `7.2.15-sdm660` (`ui=none`) | Framebuffer console `tty1` + TER16x32 |
+| **Nura / postmarketOS + SXMO** | Alpine + kernel pmOS, `ui=sxmo` (Sway, UI paling ringan) | SXMO + fallback console `tty1` TER16x32 |
 | **Debian headless** | Debian bookworm arm64 + kernel pmOS | Framebuffer console `tty1` + agetty |
 
 Keduanya: Wi-Fi `wlan0` (WCNSS/ath10k), USB host + dual-role OTG, SSH sebagai
@@ -57,7 +58,8 @@ escape hatch, login `user` / `147147`.
 │   ├── patch-pmaports.sh            # patch config/APKBUILD di runner
 │   └── install-rootfs-config.sh     # inject service ke rootfs
 ├── .github/workflows/
-│   ├── build-pmos-whyred.yml        # push + dispatch, upload-artifact@v4
+│   ├── build-pmos-whyred.yml        # CLI headless, upload-artifact@v4 (manual)
+│   ├── build-pmos-whyred-sxmo.yml   # SXMO ringan, upload-artifact@v4 (manual)
 │   ├── build.yml                    # recovery zip headless (manual)
 │   └── debian.yml                   # Debian headless (push + dispatch)
 └── docs/
