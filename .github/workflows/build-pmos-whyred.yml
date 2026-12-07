@@ -36,7 +36,7 @@ jobs:
             -v "$PWD:/work" -w /work alpine:latest sh -s <<'EOS'
           set -ex
 
-          apk add --no-cache bash git python3 py3-pip kpartx openssl util-linux curl
+          apk add --no-cache bash git python3 py3-pip kpartx openssl util-linux curl unzip
 
           # Seed the 253 MB kernel tarball once (restored from Actions cache on
           # later runs) so abuild checksum/build never hit codeload rate limits.
@@ -92,9 +92,9 @@ jobs:
           # kernel apk, which has neither our config nor the DTB alias.
           pmbootstrap --as-root --details-to-stdout build --strict --force linux-postmarketos-qcom-sdm660 || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
 
-          # No FDE: the console must be usable immediately after boot and the
-          # rootfs must be mountable from recovery for debugging.
-          pmbootstrap --as-root --details-to-stdout install --no-fde \
+          # Recovery-zip output avoids pmbootstrap's loop0p2 partition scan,
+          # which is unreliable inside the privileged Actions container.
+          pmbootstrap --as-root --details-to-stdout install --android-recovery-zip \
             --password 147147 \
             --add wpa_supplicant --add iw --add iproute2 --add dhcpcd \
             --add usbutils --add tmux --add nano --add openssh --add kmod \
@@ -104,16 +104,15 @@ jobs:
           # built rootfs (they are already shipped by the device package).
           bash /work/scripts/install-rootfs-config.sh /work/pmos-work/chroot_rootfs_xiaomi-whyred
 
-          pmbootstrap --as-root export
-
-          find /work -maxdepth 8 -name 'boot.img' -exec cp -f {} /work/artifacts/ \; 2>/dev/null || true
-          find /work -maxdepth 8 -name 'rootfs.img' -exec cp -f {} /work/artifacts/ \; 2>/dev/null || true
+          ZIP=$(find /work/pmos-work -name 'pmos-*.zip' | head -1)
+          cp "$ZIP" /work/artifacts/pmos-whyred-headless.zip
+          unzip -o /work/artifacts/pmos-whyred-headless.zip boot.img -d /work/artifacts/ || true
           find /work/pmos-work -name '*.apk' \( -name 'device-xiaomi-whyred-*' -o -name '*sdm660*.apk' \) -exec cp -f {} /work/artifacts/ \; 2>/dev/null || true
           ls -lh /work/artifacts
           df -h /
           EOS
 
-      - name: Upload boot.img, rootfs.img and built apks
+      - name: Upload flashable zip, boot.img and built apks
         uses: actions/upload-artifact@v4
         with:
           name: pmos-whyred-headless
