@@ -120,3 +120,13 @@ jobs:
           path: artifacts/
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Publish direct-download release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="pmos-whyred-sxmo-$(date -u +%Y%m%d%H%M)"
+          gh release create "$TAG" artifacts/pmos-whyred-sxmo.zip artifacts/boot.img \
+            --repo Dmr255/pmos-whyred \
+            --title "pmOS whyred SXMO (lightweight GUI)" \
+            --notes "Alpine/pmOS with Sway-based SXMO, light on RAM. tty1/TER16x32 console kept as fallback. Flash the ZIP from OrangeFox. User: user / 147147."

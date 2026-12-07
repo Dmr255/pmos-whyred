@@ -123,3 +123,13 @@ jobs:
           path: artifacts/
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Publish direct-download release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="pmos-whyred-headless-$(date -u +%Y%m%d%H%M)"
+          gh release create "$TAG" artifacts/pmos-whyred-headless.zip artifacts/boot.img \
+            --repo Dmr255/pmos-whyred \
+            --title "pmOS whyred HEADLESS CLI" \
+            --notes "Alpine/pmOS terminal-only image. Flash the ZIP from OrangeFox. tty1 framebuffer console TER16x32, consoleblank=0, WCNSS/ath10k Wi-Fi, USB dual-role. User: user / 147147."
