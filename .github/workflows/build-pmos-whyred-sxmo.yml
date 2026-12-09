@@ -70,7 +70,7 @@ jobs:
             --password 147147 \
             --add wpa_supplicant --add iw --add iproute2 --add dhcpcd \
             --add usbutils --add tmux --add nano --add openssh --add kmod \
-            --add busybox-extras --add dtc --add kbd --add terminus-font || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
+            --add busybox-extras --add kbd --add terminus-font || { tail -n 150 /work/pmos-work/log.txt; exit 1; }
 
           # Redundant safety net: also write the files directly into the
           # built rootfs (they are already shipped by the device package).

@@ -85,7 +85,7 @@ done < "$REPO/device-xiaomi-whyred/deviceinfo.snippet"
 # generated rootfs image (not just in the build chroot).
 # ---------------------------------------------------------------------------
 if ! grep -q 'wpa_supplicant' "$APK"; then
-	sed -i '/^sha512sums=/i depends="$depends wpa_supplicant iw iproute2 dhcpcd usbutils tmux nano openssh kmod dtc kbd terminus-font"' "$APK"
+	sed -i '/^sha512sums=/i depends="$depends wpa_supplicant iw iproute2 dhcpcd usbutils tmux nano openssh kmod kbd terminus-font"' "$APK"
 fi
 
 rm -rf "$DEV/rootfs"
@@ -146,24 +146,9 @@ if ! grep -Fq 'sdm636-xiaomi-whyred.dtb' "$KAPK"; then
 	' "$KAPK" > "$KAPK.tmp" && mv "$KAPK.tmp" "$KAPK"
 fi
 
-# ---------------------------------------------------------------------------
-# Kernel DTS: whyred's mainline board DTS pins dwc3 to peripheral mode, which
-# makes USB OTG host impossible regardless of kconfig. Flip it to otg during
-# kernel prepare() (no separate patch file / checksum change needed).
-# ---------------------------------------------------------------------------
-if ! grep -Fq 'dr_mode = "otg"' "$KAPK"; then
-	KAPK_PATH="$KAPK" python3 - <<'PY'
-import os
-p = os.environ["KAPK_PATH"]
-s = open(p).read()
-needle = '\tcp -v "$srcdir/config-$_flavor.$CARCH" "$builddir"/.config\n'
-assert needle in s, "kernel prepare() cp line not found"
-add = ('\tsed -i \'s/dr_mode = "peripheral"/dr_mode = "otg"/\' '
-       '"$builddir/arch/arm64/boot/dts/qcom/sdm636-xiaomi-whyred-common.dtsi"\n')
-s = s.replace(needle, needle + add, 1)
-open(p, "w").write(s)
-PY
-fi
+# Keep dwc3 in peripheral mode: mainline has no extcon/role-switch for whyred,
+# so "otg" leaves the controller in host mode, sources VBUS into the charger and
+# the PMIC clamps input current to 25 mA (battery drains while "Charging").
 
 echo "patched: $DEV and $KCFG"
 grep -E '^CONFIG_(FRAMEBUFFER_CONSOLE|FONTS|FONT_TER16x32|CFG80211|MAC80211|USB_DWC3|EXTCON_USB_GPIO|USB_ROLE_SWITCH)=' "$KCFG" || true
